@@ -1,18 +1,20 @@
-# Gene-In — Motor de triagem metagenômica viral (2.1.0)
+# Gene-In — resumo do Motor 2.1.0
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/produto-motor-dark.svg">
-  <img alt="Gene-In Motor · Linux e WSL2 · v2.1.0" src="docs/assets/produto-motor-light.svg">
+  <img alt="Gene-In Motor · Linux e WSL2 · v2.1.0" src="docs/assets/produto-motor-light.svg" width="236" height="24">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/status-candidata-dark.svg">
-  <img alt="Candidata · ainda não publicada" src="docs/assets/status-candidata-light.svg">
+  <img alt="Candidata · ainda não publicada" src="docs/assets/status-candidata-light.svg" width="240" height="24">
 </picture>
 
-O documento principal deste repositório foi consolidado em [README.md](README.md) em português direto.
+Motor de linha de comando e painel web local para Linux `x86_64` e Ubuntu no WSL2. Organiza sequências candidatas para revisão humana. A [documentação principal](README.md) também está em português.
 
-- **Produto:** [Gene-In](https://github.com/AlexgrothViro/Gene-In) `2.1.0` (pipeline Linux `x86_64` / WSL2 com painel web local para recuperação de sequências virais candidatas e revisão humana).
-- **Status:** **Candidata · ainda não publicada** (sem tag, release oficial, data de publicação ou DOI emitido).
-- **Versão do software vs. esquema de resultados:** a versão do software é `2.1.0` (gravada em `SOURCE_COMMIT` e nos pacotes gerados via `scripts/ops/build_release.py`); o arquivo `VERSION` permanece `2.0.0-alpha.2` porque identifica apenas o formato do esquema de resultados (contrato Evidence).
-- **Onde começar:** **[Começar: instalação e primeira verificação segura →](docs/COMECAR.md)**.
-- **Licença e citação:** GPL-3.0-or-later ([LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [CITATION.cff](CITATION.cff), [docs/citacao.md](docs/citacao.md)).
+**Candidata · ainda não publicada.** Para avaliar esta versão, obtenha a cópia autorizada da fonte e o SHA exato. Consulte **[Começar](docs/COMECAR.md)**.
+
+`genein --version` informa a versão do software `2.1.0`. `SOURCE_COMMIT`, gravado por `scripts/ops/build_release.py` no pacote, informa o commit da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
+
+O Motor `2.1.0` aceita saídas do Builder `1.0.0`, `1.0.1` e `1.0.2` via `--builder-dir` e recusa saídas do Builder `1.1.0`.
+
+[Estado da validação](docs/validacao.md) · [Licença](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md) · [Citação](docs/citacao.md) · [CITATION.cff](CITATION.cff)

@@ -23,7 +23,7 @@ Os caminhos Linux usados na CLI são diferentes dos caminhos Windows: `C:\dados`
 
 ## Linux ou terminal Ubuntu/WSL
 
-Na raiz da fonte:
+Na raiz da cópia autorizada, depois de conferir o SHA conforme [Começar](COMECAR.md):
 
 ```bash
 bash bundle/install_wsl.sh
@@ -36,7 +36,7 @@ bash run_linux.sh
 Para uma instalação separada, defina um prefixo novo **antes de todas as chamadas** de instalação, abertura e análise:
 
 ```bash
-export GENEIN_BUNDLE_DIR="$HOME/.gene-in-2.0.2"
+export GENEIN_BUNDLE_DIR="$HOME/.gene-in-2.1.0"
 bash bundle/install_wsl.sh
 bash bundle/run.sh test-env
 bash run_linux.sh

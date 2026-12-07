@@ -1,6 +1,10 @@
 # Histórico de entregas
 
-## 2026-12-02 — 2.1.0: regras de decisão corrigidas depois da revisão pré-lançamento
+## 2.1.0 — candidata ainda não publicada
+
+O pacote oficial e a verificação de instalação da entrega final estão pendentes. O Motor aceita saídas do Builder `1.0.0`, `1.0.1` e `1.0.2` e recusa saídas do Builder `1.1.0`.
+
+### Regras de decisão após a revisão de 02/12/2026
 
 Motivo: a revisão pré-lançamento de 02/12/2026 (amostra sintética suja com hospedeiro, bactéria e vírus divergente em 5%, e controle negativo sujo) mostrou o controle negativo como `DETECTED`, com bases "cobertas" por hits acidentais de 12–20 pb, e contigs virais limpos como `NON_TARGET_BEST`/`AMBIGUOUS`. Revisão científica `scientific_review_20261202_v1`; perfil `open-analysis` 3.0 → 3.1. Execuções anteriores mantêm a revisão e o perfil com que foram feitas.
 
@@ -25,7 +29,7 @@ Motivo: a revisão pré-lançamento de 02/12/2026 (amostra sintética suja com h
 - Também: a mensagem de categoria inválida em `subject_labels` lista as categorias aceitas; o relatório mostra a qualificação da amostra e quantos loci ficaram exploratórios; o painel e as métricas de validação conhecem `REVIEW`.
 - Os IDs das rodadas de validação 2–4 (`config/experimental/validation/pipeline_round*_parameter_sets.json`) mudam, porque o perfil de base agora tem 2 templates; o mapeamento é um para um.
 - Novo teste com ferramentas reais, `scripts/tests/run_dirty_sample_regression.py` (em `make e2e`): na 2.0.2 a negativa saía `DETECTED` (86 pb); na 2.1.0 sai `NO_SIGNAL` (0 pb) e a positiva sai `REVIEW` com o contig viral `TARGET_SPECIFIC`. É teste de software com sequências sintéticas; não mede sensibilidade nem especificidade.
-- A 2.0.2 não terá DOI; a 2.1.0 é a candidata preparada para arquivamento futuro (ainda sem tag, release, data de publicação ou DOI emitido).
+- A `2.1.0` segue em preparação, sem tag de release, data de publicação confirmada ou DOI.
 - Montador efetivo: quando o roteador troca de montador (por exemplo, SPAdes falha e o Velvet monta), a tabela BLAST leva o nome do que montou (`<amostra>_k<k>_vs_db.tsv`, não mais `_spades_vs_db.tsv`) e o resumo final diz `Montador: velvet (fallback de spades)`. O Evidence já recebia o montador efetivo. Teste real: `scripts/tests/run_assembler_fallback_regression.py` (em `make e2e`).
 - Avisos no topo: o resumo e o `evidence_report.md` abrem com "uso para pesquisa e triagem, não diagnóstico"; o resumo destaca `UNASSEMBLED_READS_ABOVE_LIMIT` quando o Builder tem leituras não montadas demais; o `sample_evidence.json` ganha `alerts`, com `COMPETITION_NOT_TESTED` quando nenhum candidato teve a especificidade testada (sem painel competitivo ou banco sem fundo rotulado).
 - `--builder-dir` aceita também o Builder 1.0.2 (portão de memória no `indice`; produtos iguais aos da 1.0.1).

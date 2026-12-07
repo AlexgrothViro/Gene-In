@@ -1,78 +1,45 @@
-# Começar — Gene-In Motor (`2.1.0`)
+# Começar — Gene-In Motor 2.1.0
 
-> **Status:** **Candidata · ainda não publicada.**  
-> Ainda não há tag oficial, pacote ZIP de release publicado, DOI emitido nem data de publicação confirmada. Enquanto estiver em revisão, trabalhe apenas sobre um commit fixo verificado pelo autor (nunca sobre uma branch mutável).
+**Candidata · ainda não publicada.** O pacote oficial ainda está indisponível. Para avaliar esta versão, obtenha do responsável uma cópia autorizada da fonte e o SHA completo esperado. Sem ambos, aguarde a entrega.
 
-Este é um guia independente para usar o **Gene-In Motor** por linha de comando ou pelo painel web local em **Linux `x86_64`** (ou **Windows x64 com Ubuntu no WSL2**), sem depender de nenhum instalador desktop separado.
+[Voltar ao README](../README.md) · [Instalação e reprodução](installation-reproducibility.md) · [Estado da validação](validacao.md)
 
----
+## 1. Conferir a fonte e os requisitos
 
-## 1. Versão do programa vs. versão do esquema de resultados
+Abra um terminal na raiz da cópia fornecida. Em um checkout Git, execute `git rev-parse HEAD` e compare a saída com o SHA completo informado para a avaliação. Em um pacote recebido para conferência, leia a primeira linha de `SOURCE_COMMIT` e confirme também o hash do pacote conforme a entrega. Prossiga somente com a revisão esperada.
 
-| Identificador | Valor na candidata atual | O que identifica |
-|---|---|---|
-| **Versão do software** | `2.1.0` | Código do pipeline e regras científicas (`scientific_review_20261202_v1`, perfil `open-analysis` `3.1`), impressa por `genein --version` e gravada em `RELEASE.json` e `SOURCE_COMMIT` |
-| **Esquema de resultados (`VERSION`)** | `2.0.0-alpha.2` | Contrato estrutural dos arquivos Evidence emitidos (`pipeline_version`), congelado para manter leitura de relatórios anteriores |
+- **Sistema.** Linux `x86_64` ou Ubuntu 24.04 no WSL2.
+- **Ferramentas.** Bash, `make`, Python 3, `curl`, `tar`, `bzip2` e internet na primeira instalação.
+- **Recursos.** Cerca de **6 GB livres** para o ambiente, **2 GiB livres de memória** para montagem e cerca de **45 GB livres em disco** para bancos e amostras maiores.
 
-**Separação entre testes de software e evidência científica:** as suítes automatizadas de engenharia, contratos JSON, painel local e regressões controladas em sequências sintéticas foram verificadas no código; a validação de sensibilidade e especificidade em amostras biológicas reais permanece **não medida**.
+## 2. Instalar a partir da fonte conferida
 
----
-
-## 2. Requisitos e instalação (caminho único)
-
-Pré-requisitos no Linux `x86_64` ou terminal Ubuntu no WSL2: `bash`, `make`, `python3`, `curl`, `tar`, `bzip2`, `git`, internet na primeira instalação, cerca de **6 GB livres** para o ambiente em `~/.gene-in-bundle` e ao menos **2 GiB de RAM livre** para montagem (`~45 GB` livres sugeridos em disco para bancos e amostras maiores).
-
-Mantenha a pasta do repositório fixa no mesmo local após instalar (os wrappers chamam scripts desta mesma árvore):
+Na raiz da cópia:
 
 ```bash
-git clone https://github.com/AlexgrothViro/Gene-In.git
-cd Gene-In
-git checkout --detach <COMMIT_SHA>
 bash bundle/install_wsl.sh
 ```
 
-> O nome `bundle/install_wsl.sh` é histórico e funciona igualmente em Linux nativo `x86_64` e em Ubuntu sob WSL2. Para instalar em um prefixo isolado sem sobrescrever outro ambiente, defina `export GENEIN_BUNDLE_DIR="$HOME/.gene-in-2.1.0"` antes do comando e antes de cada execução.
+O instalador atende Linux nativo e Ubuntu no WSL2. Mantenha a pasta-fonte no mesmo local. Se for usar um ambiente isolado, consulte [Instalação e reprodução](installation-reproducibility.md#linux-ou-terminal-ubuntuwsl) antes de instalar.
 
-Mais detalhes sobre variáveis de ambiente, locks conda (`environment.lock.yml`) e uso em lote estão em [Instalação e reprodução](installation-reproducibility.md) e [Uso e bancos](uso-e-bancos.md).
-
----
-
-## 3. Primeira verificação segura (sem análise biológica)
-
-Após concluir `bash bundle/install_wsl.sh`, execute apenas verificações estruturais de ambiente e interface (sem baixar bancos reais do NCBI e sem rodar amostras):
-
-1. Confira ferramentas, espaço livre e memória do ambiente instalado:
+## 3. Fazer a primeira verificação
 
 ```bash
-bash bundle/run.sh test-env
+bash bundle/run.sh \
+  test-env
+bash bundle/run.sh \
+  genein --version
+bash bundle/run.sh \
+  genein run --help
 ```
 
-2. Confira a identidade instalada e as opções disponíveis sem disparar processamento:
+A versão esperada é `2.1.0`. `SOURCE_COMMIT` identifica a revisão da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
 
-```bash
-bash bundle/run.sh genein --version
-bash bundle/run.sh genein run --help
-```
+Para verificar a abertura do painel, execute `bash run_linux.sh` e use o endereço local completo exibido no terminal. Confira se o painel abre e encerre com `Ctrl+C`, sem baixar bancos nem iniciar análises.
 
-3. *(Opcional — painel local com motor analítico parado)* Inicie o servidor web em loopback (`127.0.0.1`), abra no navegador a URL completa impressa no terminal (contendo o token de sessão `?t=...`), confirme que as abas **Nova análise**, **Resultados** e **Histórico** abrem sem erro e encerre imediatamente no terminal com `Ctrl+C`:
+## 4. Se algo falhar
 
-```bash
-bash run_linux.sh
-```
-
-Para executar análises depois de validar a instalação, prepare primeiro um banco com manifesto `.db-manifest.json` seguindo [Uso e bancos](uso-e-bancos.md). Note que o parâmetro `--builder-dir` do Motor `2.1.0` aceita apenas pastas geradas pelo Gene-In Builder `1.0.0`, `1.0.1` ou `1.0.2` (saídas `1.1.0` são recusadas).
-
----
-
-## 4. Solução dos problemas mais comuns
-
-| Sintoma | Causa comum e como resolver |
-|---|---|
-| **Falta `make`, `curl` ou `bzip2` no Linux** | Em Debian/Ubuntu, instale os pré-requisitos básicos e repita `bash bundle/install_wsl.sh` (o instalador interrompe com erro curto se não puder instalar). |
-| **Pasta-fonte movida após instalar** | Os adaptadores de pipeline residem na própria árvore-fonte; devolva a pasta ao caminho original ou rode novamente `bash bundle/install_wsl.sh` a partir da nova localização. |
-| **Montagem recusada por memória insuficiente (`< 2 GiB`)** | No Windows com WSL2, defina `memory=` no arquivo `%UserProfile%\.wslconfig`, reinicie o WSL e confira novamente com `bash bundle/run.sh test-env`. |
-| **Erro `No module named genein` ou cópia errada executada** | Prefira sempre chamar via `bash bundle/run.sh genein ...`, que vincula o wrapper ao checkout atual sem depender de ativação manual de ambiente. |
-| **Banco BLAST recusado no `genein run`** | O banco precisa ter o arquivo `<PREFIXO>.db-manifest.json` gerado pelo fluxo de preparo em [Uso e bancos](uso-e-bancos.md). |
-| **Erro de pasta de saída já existente ou dentro da fonte** | Passe em `--output-root` um diretório novo que ainda não exista e fique fora da pasta do código-fonte. |
-| **Painel web recusa acesso em `http://127.0.0.1:8000`** | Copie do terminal o endereço **completo** com o token de sessão `?t=...`, que muda a cada execução para impedir acesso de outras abas/sites. |
-| **Erro de SQLite / disco cheio durante análise** | Confira espaço e permissão tanto em `--output-root` quanto em `TMPDIR` (se definido); nunca reutilize a pasta parcial ao repetir. |
+- **A instalação para por falta de ferramentas.** Consulte os pré-requisitos em [Instalação e reprodução](installation-reproducibility.md) e repita a instalação.
+- **A pasta-fonte foi movida.** Restaure o caminho original ou reinstale a partir da nova localização.
+- **O painel recusa o acesso.** Use o endereço completo com o identificador de sessão exibido no terminal atual. Veja [Portas do painel](dashboard-portas.md).
+- **A saída do Builder 1.1.0 é recusada.** O `--builder-dir` do Motor `2.1.0` aceita somente `1.0.0`, `1.0.1` e `1.0.2`.

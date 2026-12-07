@@ -28,7 +28,7 @@ flowchart LR
 | `bundle/` | Instalação do ambiente científico e lançadores |
 | `tests/`, `scripts/tests/` | Verificações de CLI, contratos e fluxo |
 | `scripts/legacy/`, `scripts/experimental/` | Caminhos históricos e estudos explicitamente selecionados |
-| `docs/` | Documentação da versão atual; `docs/desenvolvimento/` guarda registros internos e fica fora do pacote |
+| `docs/` | Documentação da versão atual (registros internos de bancada permanecem fora da distribuição pública) |
 | Raiz | `INSTALAR_GENEIN.bat`, `ABRIR_GENEIN.bat`, `ATUALIZAR_GENEIN.bat` e `REMOVER_GENEIN.bat` (Windows/WSL, via `start_platform.bat` e `bundle/run.bat`); `install_linux.sh`, `run_linux.sh` e `uninstall_linux.sh` (Linux) |
 
 MULTI reúne sequências dos montadores e registra a origem de cada uma. Ele preserva contigs presentes em apenas um montador; não é consenso de bases. Reads curtos pós-QC/filtro podem ser consultados mesmo quando existem contigs longos. Comprimento de read, comprimento de sequência emitida e comprimento do HSP são unidades distintas.

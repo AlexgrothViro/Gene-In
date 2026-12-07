@@ -1,6 +1,6 @@
 # Instalação e reprodução
 
-Guia da **2.0.2**, integração de memória sobre a distribuição 2.0.1. O [guia inicial](../README.pt-BR.md) apresenta o programa; a [nota da integração](memoria-e-disco.md) explica o processamento em disco, e o [histórico](../CHANGELOG.md) conserva os fechamentos anteriores. A instalação prepara a fonte e as ferramentas; bancos, índices de hospedeiro e dados de pesquisa são preparados separadamente.
+Guia técnico detalhado da candidata **2.1.0** (esquema Evidence `2.0.0-alpha.2`). Para o caminho curto inicial, consulte [Começar](COMECAR.md) e o [README](../README.md); a [nota da integração 2.0.2](memoria-e-disco.md) explica o processamento em disco, e o [histórico](../CHANGELOG.md) conserva os fechamentos anteriores. A instalação prepara a fonte e as ferramentas; bancos, índices de hospedeiro e dados de pesquisa são preparados separadamente.
 
 ## Plataformas e pré-requisitos
 
@@ -88,11 +88,11 @@ Preserve a versão da fonte, o commit, os locks, os hashes das entradas e dos ba
 
 Não há um requisito universal de RAM, tempo ou disco validado para toda biblioteca. Comece com uma amostra pequena e controles conhecidos. Escolha threads conforme o montador e a capacidade disponível. Só a memória do SPAdes e do metaSPAdes é ajustada automaticamente (abaixo); isso não garante o término.
 
-Uma amostra de 300.000 pares produziu cerca de 30 milhões de HSPs. O diagnóstico usa **45 GB livres no mesmo sistema de arquivos** como aviso para dados desse porte. As etapas pesadas também conferem suas estimativas de espaço antes de iniciar e durante a escrita. Esse valor vem de medições de engenharia guardadas em `docs/desenvolvimento/` no repositório Git; não é garantia de capacidade para qualquer amostra.
+Uma amostra de 300.000 pares produziu cerca de 30 milhões de HSPs. O diagnóstico usa **45 GB livres no mesmo sistema de arquivos** como aviso para dados desse porte. As etapas pesadas também conferem suas estimativas de espaço antes de iniciar e durante a escrita. Esse valor vem de medições de engenharia registradas no desenvolvimento anterior; não é garantia de capacidade para qualquer amostra.
 
 Na 2.0.2, a deduplicação do BLAST do resgate usa SQLite em disco, e exportação e validação do resumo percorrem as linhas sem manter uma lista de todos os hits. O filtro preserva as duas passagens e os hashes em fluxo da 2.0.1; suas alterações melhoram o tratamento de falhas, sem atribuir a ele uma nova redução de RAM. O contrato da entrada permanece: raw ausente encerra com erro; arquivo existente vazio produz somente cabeçalhos. Ainda ficam em memória sequências, metadados, identificadores e o melhor hit de cada candidato. Garanta espaço e permissão de escrita tanto para a saída quanto para o diretório temporário efetivo (`TMPDIR`, quando definido). Falha no banco temporário não aciona uma cópia integral da tabela em memória. O custo de disco e a RAM total continuam dependendo da entrada e das demais ferramentas; veja a [nota da integração](memoria-e-disco.md).
 
-O SPAdes e o metaSPAdes recebem `-m` igual à memória utilizável: a menor entre a memória disponível (`MemAvailable`) e o limite do cgroup, menos 1 GiB de reserva. Um `-m` maior pedido na configuração é reduzido com aviso; com menos de 2 GiB utilizáveis, a montagem é recusada com uma mensagem que explica o que fazer. No WSL, a memória é por padrão metade da RAM do Windows (`memory=` em `.wslconfig`). O BLAST convencional continua sem divisão em blocos; o bloco de 256 queries pertence à busca curta. O Velvet pode produzir montagens diferentes com as mesmas entradas e configuração. Os limites preservados estão em `docs/desenvolvimento/` no repositório Git.
+O SPAdes e o metaSPAdes recebem `-m` igual à memória utilizável: a menor entre a memória disponível (`MemAvailable`) e o limite do cgroup, menos 1 GiB de reserva. Um `-m` maior pedido na configuração é reduzido com aviso; com menos de 2 GiB utilizáveis, a montagem é recusada com uma mensagem que explica o que fazer. No WSL, a memória é por padrão metade da RAM do Windows (`memory=` em `.wslconfig`). O BLAST convencional continua sem divisão em blocos; o bloco de 256 queries pertence à busca curta. O Velvet pode produzir montagens diferentes com as mesmas entradas e configuração. Os limites operacionais permanecem documentados nos registros internos da base anterior.
 
 Falhas de memória, espaço ou ferramentas precisam ser resolvidas antes de repetir a análise em uma pasta nova. SIGTERM permite tratamento e limpeza; SIGKILL e desligamento abrupto não podem ser tratados pelo próprio processo.
 
@@ -117,4 +117,4 @@ O teste cria seus próprios dados e conserva evidências, incluindo falhas. O su
 
 ## Registros de instalação
 
-Os testes de instalação anteriores estão nos registros de 06/10, b1 e b3, em `docs/desenvolvimento/` no repositório Git. Eles pertencem às versões e ambientes ali identificados. O [histórico de mudanças](../CHANGELOG.md) informa a verificação desta consolidação. Instalação editável num ambiente já disponível não demonstra preparação do WSL do zero, máquina nova sem cache ou reprodução independente.
+Os ensaios de instalação anteriores pertencem às respectivas versões e ambientes registrados na base privada de desenvolvimento; o [histórico de mudanças](../CHANGELOG.md) resume a evolução desta entrega. Instalação editável num ambiente já disponível não demonstra preparação do WSL do zero, máquina nova sem cache ou reprodução independente.

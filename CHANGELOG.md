@@ -4,6 +4,8 @@
 
 O pacote oficial e a verificação de instalação da entrega final estão pendentes. O Motor aceita saídas do Builder `1.0.0`, `1.0.1` e `1.0.2` e recusa saídas do Builder `1.1.0`.
 
+`genein --version` informa a versão e o commit da fonte em execução, inclusive quando o ambiente Python foi preparado com outra cópia do Motor.
+
 ### Regras de decisão após a revisão de 02/12/2026
 
 Motivo: a revisão pré-lançamento de 02/12/2026 (amostra sintética suja com hospedeiro, bactéria e vírus divergente em 5%, e controle negativo sujo) mostrou o controle negativo como `DETECTED`, com bases "cobertas" por hits acidentais de 12–20 pb, e contigs virais limpos como `NON_TARGET_BEST`/`AMBIGUOUS`. Revisão científica `scientific_review_20261202_v1`; perfil `open-analysis` 3.0 → 3.1. Execuções anteriores mantêm a revisão e o perfil com que foram feitas.

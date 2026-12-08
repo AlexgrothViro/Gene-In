@@ -31,6 +31,22 @@ def test_module_entrypoint_without_pythonpath(tmp_path):
     assert "usage: python -m genein" in result.stdout
 
 
+def test_cli_reports_the_version_and_commit_of_the_loaded_source(tmp_path, monkeypatch, capsys):
+    from genein import cli, identity
+
+    monkeypatch.setattr(identity, "source_root", lambda: tmp_path)
+    (tmp_path / "RELEASE.json").write_text('{"software_version": "2.1.0"}', encoding="utf-8")
+    commit = "a" * 40
+    (tmp_path / "SOURCE_COMMIT").write_text(commit + "\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "version", lambda _: "2.0.2")
+
+    with pytest.raises(SystemExit) as result:
+        cli.main(["--version"])
+
+    assert result.value.code == 0
+    assert capsys.readouterr().out.strip() == f"2.1.0 (commit {commit})"
+
+
 @pytest.mark.parametrize("command", [[], ["graph"], ["graph", "build"], ["graph", "validate"]])
 def test_help_from_other_directory(tmp_path, command):
     result = invoke(tmp_path, *command, "--help")

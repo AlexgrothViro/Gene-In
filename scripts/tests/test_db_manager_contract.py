@@ -88,6 +88,10 @@ printf '>novo\\nACGT\\n'
         executable.write_text('#!/bin/sh\n' + script, encoding='utf-8')
         executable.chmod(0o755)
 
+    def counting_tool(self, command):
+        # The real consumer reads the response before returning its count.
+        self.tool('xtract', f'cat >/dev/null\n{command}\n')
+
     def prepare(self):
         result = subprocess.run(['bash', str(ROOT / 'scripts/ops/db_manager.sh'), 'setup-blast'],
                                 cwd=self.work, env=self.environment, text=True, capture_output=True, timeout=15)
@@ -102,22 +106,22 @@ printf '>novo\\nACGT\\n'
                               ('echo 0', 'DATABASE_NO_RECORDS'),
                               ('echo 25001', 'DATABASE_LIMIT_EXCEEDED')):
             with self.subTest(kind=kind):
-                self.tool('xtract', command + '\n')
+                self.counting_tool(command)
                 self.assertIn(f'[{kind}]', self.prepare())
                 self.assertFalse(self.fetch.exists())
 
     def test_partial_transfer_leaves_the_active_files_in_place(self):
-        self.tool('xtract', 'echo 2\n')
+        self.counting_tool('echo 2')
         self.assertIn('[DATABASE_DOWNLOAD_INCOMPLETE]', self.prepare())
         self.assertTrue(self.fetch.is_file())
 
     def test_transport_error_with_zero_exit_rejects_a_partial_response(self):
-        self.tool('xtract', 'echo 1\n')
+        self.counting_tool('echo 1')
         self.tool('efetch', "cat >/dev/null\nprintf '>novo\\nACGT\\n'\necho 'curl: (56) interrupted fixture' >&2\n")
         self.assertIn('[DATABASE_DOWNLOAD_INCOMPLETE]', self.prepare())
 
     def test_builder_failure_leaves_the_previous_reference_and_index_in_place(self):
-        self.tool('xtract', 'echo 1\n')
+        self.counting_tool('echo 1')
         self.tool('makeblastdb', 'echo builder-fixture-failure >&2\nexit 19\n')
         self.tool('blastdbcmd', 'exit 0\n')
         self.tool('blastdb_aliastool', 'exit 22\n')
@@ -125,7 +129,7 @@ printf '>novo\\nACGT\\n'
         self.assertTrue(self.fetch.is_file())
 
     def test_failed_index_activation_restores_the_previous_reference(self):
-        self.tool('xtract', 'echo 1\n')
+        self.counting_tool('echo 1')
         self.tool('makeblastdb', '''
 if [ "$1" = '-version' ]; then echo 'makeblastdb: fixture'; exit 0; fi
 while [ "$#" -gt 0 ]; do

@@ -100,7 +100,7 @@ class EvidenceAnalyticsTests(unittest.TestCase):
         self.assertTrue(any("não demonstra ausência" in item for item in payload["caveats"]))
         self.assertTrue(payload["provenance"]["fixture"])
         self.assertEqual(payload["candidates"], [])
-        self.assertEqual(payload["promotion_summary"], {"total": 0, "eligible": 0, "blocked": 0, "status": "NONE"})
+        self.assertEqual(payload["promotion_summary"], {"total": 0, "eligible": None, "blocked": None, "status": "NONE"})
         self.assertEqual(payload["datasets"]["coverage"]["status"], "not_measured")
         self.assertIsNone(payload["datasets"]["coverage"]["rows"])
         self.assertEqual(len(payload["gates"]), 0)

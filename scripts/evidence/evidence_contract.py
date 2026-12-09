@@ -93,9 +93,8 @@ def labels_for_control(
 ) -> tuple[str, str]:
     """Return ``(analysis_outcome, evidence_level)`` for one execution.
 
-    Candidates that do not qualify the sample (see classify_sample.qualification)
-    stay at ``REVIEW``. Without a validated control the label also stays at
-    ``REVIEW``;
+    Candidates that do not qualify the sample stay at ``REVIEW``. Without a
+    validated control the label also stays at ``REVIEW``;
     ``CONTROL_NOT_APPLICABLE`` and ``UNCONTROLLED`` are not validated controls.
     A sample whose only evidence is unassembled or rescued reads without
     multi-template remapping support also stays at ``REVIEW``, inside a batch
@@ -117,8 +116,21 @@ def _nonnegative_metric(value: object, context: str) -> float:
     return number
 
 
+def legacy_unmeasured_zero(document: dict) -> bool:
+    """Leitura de documentos anteriores a unavailable_metric_encoding=null.
+
+    O schema Evidence continua 2.0. A migração declarada é o campo
+    metrics.unavailable_metric_encoding. Ausente: o zero numérico em métrica
+    não medida é o placeholder de 0694ec6 e é aceito na leitura. Presente e
+    igual a null: o zero nesse lugar é recusado.
+    """
+    metrics = document.get("metrics")
+    if not isinstance(metrics, dict):
+        return True
+    return metrics.get("unavailable_metric_encoding") != "null"
+
+
 def _accept_unmeasured(metric: object, message: str, *, legacy_zero: bool) -> None:
-    """Unmeasured coverage is null; documents before 2.1.0 wrote 0 and stay readable."""
     if metric is None:
         return
     if legacy_zero and not isinstance(metric, bool) and metric == 0:
@@ -235,6 +247,7 @@ def validate_document(
             raise ValueError(f"{name}.status is required")
     if "by_candidate" not in value["coverage"] or not isinstance(value["coverage"]["by_candidate"], list):
         raise ValueError("coverage.by_candidate must be a list")
+    legacy_zero = legacy_unmeasured_zero(value)
     for candidate in value["candidates"]:
         if not isinstance(candidate, dict):
             raise ValueError("candidate must be an object")
@@ -264,10 +277,14 @@ def validate_document(
         support = candidate.get("support")
         if isinstance(support, dict):
             for name in ("unique_templates", "distinct_starts", "proper_pair_templates"):
-                metric = _nonnegative_metric(support.get(name), f"candidate.support.{name}")
-                if support.get("status") != "SUPPORT_AVAILABLE" and metric != 0:
-                    raise ValueError(
-                        f"candidate.support.{name} must be zero when support is not measured"
+                metric = support.get(name)
+                if support.get("status") == "SUPPORT_AVAILABLE":
+                    _nonnegative_metric(metric, f"candidate.support.{name}")
+                else:
+                    _accept_unmeasured(
+                        metric,
+                        f"candidate.support.{name} must be null when support is not measured",
+                        legacy_zero=legacy_zero,
                     )
         coverage = candidate.get("coverage")
         if isinstance(coverage, dict):
@@ -275,10 +292,14 @@ def validate_document(
                 "breadth_1x", "breadth_3x", "median_depth_covered",
                 "max_window_depth_fraction",
             ):
-                metric = _nonnegative_metric(coverage.get(name), f"candidate.coverage.{name}")
-                if coverage.get("status") != "AVAILABLE" and metric != 0:
-                    raise ValueError(
-                        f"candidate.coverage.{name} must be zero when coverage is not measured"
+                metric = coverage.get(name)
+                if coverage.get("status") == "AVAILABLE":
+                    _nonnegative_metric(metric, f"candidate.coverage.{name}")
+                else:
+                    _accept_unmeasured(
+                        metric,
+                        f"candidate.coverage.{name} must be null when coverage is not measured",
+                        legacy_zero=legacy_zero,
                     )
     if value["analysis_outcome"] == "NO_EVIDENCE_RECOVERED" and value["candidates"]:
         raise ValueError("NO_EVIDENCE_RECOVERED requires an empty candidate list")
@@ -299,18 +320,41 @@ def validate_document(
             raise ValueError(
                 "primary metrics missing fields: " + ", ".join(sorted(missing_metrics))
             )
-        for name in required_metrics:
-            if name == "total_nonredundant_reference_bp" and metrics[name] is None:
-                continue  # unmeasured coverage (missing coordinates), checked below
-            _nonnegative_metric(metrics[name], f"metrics.{name}")
+        _nonnegative_metric(metrics["candidate_count"], "metrics.candidate_count")
+        for name in required_metrics - {"candidate_count"}:
+            if metrics[name] is not None:
+                _nonnegative_metric(metrics[name], f"metrics.{name}")
         if metrics["candidate_count"] != len(value["candidates"]):
             raise ValueError("metrics.candidate_count does not match candidates")
+        support_measured = any(
+            isinstance(candidate.get("support"), dict) and candidate["support"].get("status") == "SUPPORT_AVAILABLE"
+            for candidate in value["candidates"]
+        )
+        for name in ("unique_templates", "distinct_starts", "proper_pair_templates"):
+            if not support_measured:
+                _accept_unmeasured(
+                    metrics[name],
+                    f"metrics.{name} must be null when support is not measured",
+                    legacy_zero=legacy_zero,
+                )
+            else:
+                _nonnegative_metric(metrics[name], f"metrics.{name}")
+        coverage_measured = value.get("coverage", {}).get("status") in {
+            "COVERAGE_AVAILABLE", "INSUFFICIENT_COVERAGE",
+        }
+        for name in ("breadth_1x", "breadth_3x", "median_depth_covered", "max_window_depth_fraction"):
+            if not coverage_measured:
+                _accept_unmeasured(
+                    metrics[name],
+                    f"metrics.{name} must be null when coverage is not measured",
+                    legacy_zero=legacy_zero,
+                )
+            else:
+                _nonnegative_metric(metrics[name], f"metrics.{name}")
     if "scientific_revision" in value:
         revision = value["scientific_revision"]
         if revision not in {SCIENCE_REVISION_V1, SCIENCE_REVISION}:
             raise ValueError("unsupported scientific revision")
-        # Before 2.1.0, unmeasured reference coverage was written as 0.
-        legacy_zero = revision != SCIENCE_REVISION
         if revision == SCIENCE_REVISION_V1 and value["analysis_outcome"] == "CANDIDATES_FOR_REVIEW":
             raise ValueError("CANDIDATES_FOR_REVIEW requires the 2.1.0 scientific revision")
         if value.get("evidence_label") != evidence_label(value):
@@ -318,22 +362,32 @@ def validate_document(
         if value["analysis_outcome"] != "NOT_EVALUABLE":
             if revision == SCIENCE_REVISION_V1:
                 # 2.0.x: availability only, no qualification.
-                expected_status, allowed_candidate_status = "NOT_EVALUATED", {"NOT_EVALUATED"}
-                expected_qualifying = 0
+                if metrics.get("available_candidate_count") != len(value["candidates"]) or metrics.get("qualification_status") != "NOT_EVALUATED":
+                    raise ValueError("availability must not be reported as scientific qualification")
+                for qual_name in ("promotion_eligible_candidate_count", "qualifying_loci"):
+                    _accept_unmeasured(
+                        metrics[qual_name],
+                        "availability must not be reported as scientific qualification",
+                        legacy_zero=legacy_zero,
+                    )
+                allowed_candidate_status = {"NOT_EVALUATED"}
             else:
                 # 2.1.0: every candidate is for review; the qualifying ones decide DETECTED.
-                expected_qualifying = sum(1 for c in value["candidates"] if c.get("qualification_status") == "QUALIFIED")
-                expected_status = "QUALIFIED" if expected_qualifying else "NOT_QUALIFIED"
-                allowed_candidate_status = {"QUALIFIED", "NOT_QUALIFIED"}
-                if value["analysis_outcome"] == "EVIDENCE_RECOVERED" and not expected_qualifying:
+                qualifying = sum(1 for c in value["candidates"] if c.get("qualification_status") == "QUALIFIED")
+                if (
+                    metrics.get("available_candidate_count") != len(value["candidates"])
+                    or metrics.get("qualifying_loci") != qualifying
+                    or metrics.get("qualification_status") != ("QUALIFIED" if qualifying else "NOT_QUALIFIED")
+                ):
+                    raise ValueError("qualification counts do not match the candidates")
+                _accept_unmeasured(
+                    metrics["promotion_eligible_candidate_count"],
+                    "promotion gates are not evaluated",
+                    legacy_zero=legacy_zero,
+                )
+                if value["analysis_outcome"] == "EVIDENCE_RECOVERED" and not qualifying:
                     raise ValueError("EVIDENCE_RECOVERED requires qualifying loci")
-            if (
-                metrics.get("available_candidate_count") != len(value["candidates"])
-                or metrics["promotion_eligible_candidate_count"] != 0
-                or metrics["qualifying_loci"] != expected_qualifying
-                or metrics.get("qualification_status") != expected_status
-            ):
-                raise ValueError("availability must not be reported as scientific qualification")
+                allowed_candidate_status = {"QUALIFIED", "NOT_QUALIFIED"}
             for candidate in value["candidates"]:
                 if candidate.get("availability_status") != "AVAILABLE_FOR_REVIEW" or candidate.get("qualification_status") not in allowed_candidate_status:
                     raise ValueError("invalid candidate availability/qualification")

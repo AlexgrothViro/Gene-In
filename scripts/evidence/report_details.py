@@ -88,7 +88,7 @@ def render_details(run_dir: str | Path, data: dict) -> str:
         f"| Accessions de referência | {len(accessions)} | sseqid distintos; não somar como genomas recuperados |",
         f"| Montadores identificados nos alinhamentos | {', '.join(assembler_methods) if assembler_methods else 'Nenhum identificado nas consultas alinhadas'} | campo `assembly_method` das consultas alinhadas |",
         f"| Candidatos retidos para avaliação posterior | {len(candidates)} | seleção final: NÃO EXECUTADA neste classificador |",
-        "| Excluídos por gates de promoção | 0 | nenhum gate de promoção foi executado |",
+        "| Excluídos por gates de promoção | não avaliado | nenhum gate de promoção foi executado; zero não é contagem medida |",
         "",
         "| Classe de candidato | Contagem |",
         "|---|---:|",

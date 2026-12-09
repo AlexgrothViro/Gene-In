@@ -64,7 +64,7 @@ class Alpha2RegressionTests(unittest.TestCase):
         value = classify("sample", [locus("L1")], [competitive()], wrong_locus, [],
                          "CONTROL_BELOW_SAMPLE", "shotgun")
         self.assertEqual(value["candidates"][0]["support"]["status"], "NOT_EVALUATED")
-        self.assertEqual(value["metrics"]["unique_templates"], 0)
+        self.assertIsNone(value["metrics"]["unique_templates"])
 
     def test_reference_only_variation_is_not_candidate_information(self):
         query = "----AAAA"

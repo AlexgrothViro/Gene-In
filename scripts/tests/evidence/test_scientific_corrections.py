@@ -191,7 +191,7 @@ class ScientificCorrectionsTests(unittest.TestCase):
             with patch.object(service, '_run', return_value=('id', directory, {}, {'valid_alpha2': True}, {})):
                 response = service.summary('id')
             self.assertEqual(response['metadata']['evidence_label'], 'Candidatos para revisão')
-            self.assertEqual(response['promotion_summary']['eligible'], 0)
+            self.assertIsNone(response['promotion_summary']['eligible'])  # promoção não medida = null
             self.assertEqual(response['availability_summary']['available'], 1)
             self.assertEqual(response['availability_summary']['qualification_status'], 'QUALIFIED')
             self.assertEqual(response['candidates'][0]['specificity_status'], 'TARGET_SPECIFIC')

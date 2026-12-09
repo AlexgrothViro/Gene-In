@@ -418,6 +418,7 @@ if [[ "$LOCAL_REFERENCE" -eq 0 && ( ! -s "$REF_FASTA" || "$REFRESH_CUSTOM" -eq 1
   QUERY_COUNT=""
   if [[ -z "$DB_RETMAX" && "${DB_ALLOW_LARGE:-0}" != "1" ]]; then
     [[ "$DB_MAX_SEQUENCES" =~ ^[1-9][0-9]{0,14}$ ]] || log_error "O limite de registros deve ser um inteiro positivo válido."
+    log_info "Verificando a contagem (NCBI_DB=${NCBI_DB}; DB_QUERY=${DB_QUERY})..."
     if ! QUERY_COUNT="$(esearch -db "$NCBI_DB" -query "$DB_QUERY" 2>/dev/null | xtract -pattern ENTREZ_DIRECT -element Count 2>/dev/null)" ||
         [[ ! "$QUERY_COUNT" =~ ^(0|[1-9][0-9]{0,14})$ ]]; then
       log_error "[DATABASE_COUNT_UNAVAILABLE] Não foi possível confirmar a contagem. A preparação parou antes do download."

@@ -20,6 +20,19 @@ def _run(args, env, cwd=ROOT):
     )
 
 
+def _mock_unavailable_count(bin_dir):
+    bin_dir.mkdir()
+    commands = {
+        "esearch": "printf '%s\\n' \"$*\" >> \"$GENEIN_FAKE_ESEARCH_ARGS\"\nexit 1\n",
+        "efetch": "printf 'unexpected efetch\\n' >> \"$GENEIN_FAKE_ESEARCH_ARGS\"\nexit 1\n",
+        "xtract": "cat >/dev/null\n",
+    }
+    for name, body in commands.items():
+        tool = bin_dir / name
+        tool.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+        tool.chmod(0o755)
+
+
 class LocalReferenceFastaTests(unittest.TestCase):
     def test_missing_local_fasta_names_the_file_and_the_database(self):
         result = _run(
@@ -107,15 +120,8 @@ class LocalReferenceFastaTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             bin_dir = base / "bin"
-            bin_dir.mkdir()
+            _mock_unavailable_count(bin_dir)
             seen = base / "esearch.args"
-            for name in ("esearch", "efetch"):
-                tool = bin_dir / name
-                tool.write_text(
-                    "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$GENEIN_FAKE_ESEARCH_ARGS\"\nexit 1\n",
-                    encoding="utf-8",
-                )
-                tool.chmod(0o755)
             work = base / "work"
             work.mkdir()
             env = {
@@ -131,11 +137,14 @@ class LocalReferenceFastaTests(unittest.TestCase):
                 {**env, "DB": "ptv"},
             )
             named_text = named.stdout + named.stderr
+            self.assertNotEqual(named.returncode, 0)
+            self.assertIn("[DATABASE_COUNT_UNAVAILABLE]", named_text)
             self.assertIn("consulta externa foi ignorada", named_text)
             self.assertIn('DB_QUERY="Teschovirus"[Organism]', named_text)
             self.assertNotIn("DB_QUERY=Teschovirus[Organism]", named_text)
             self.assertIn('"Teschovirus"[Organism]', seen.read_text(encoding="utf-8"))
             self.assertNotIn("Teschovirus[Organism]", seen.read_text(encoding="utf-8").replace('"Teschovirus"[Organism]', ""))
+            self.assertNotIn("unexpected efetch", seen.read_text(encoding="utf-8"))
             seen.write_text("", encoding="utf-8")
 
             custom = _run(
@@ -143,9 +152,12 @@ class LocalReferenceFastaTests(unittest.TestCase):
                 {**env, "DB": "custom", "DB_QUERY": '"Orbivirus"[Organism]'},
             )
             custom_text = custom.stdout + custom.stderr
+            self.assertNotEqual(custom.returncode, 0)
+            self.assertIn("[DATABASE_COUNT_UNAVAILABLE]", custom_text)
             self.assertNotIn("consulta externa foi ignorada", custom_text)
             self.assertIn('DB_QUERY="Orbivirus"[Organism]', custom_text)
             self.assertIn('"Orbivirus"[Organism]', seen.read_text(encoding="utf-8"))
+            self.assertNotIn("unexpected efetch", seen.read_text(encoding="utf-8"))
 
     def test_file_query_stays_in_the_file_and_custom_still_reads_it(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -167,15 +179,8 @@ class LocalReferenceFastaTests(unittest.TestCase):
             self.assertNotIn("Orbivirus", dry.stdout)
 
             bin_dir = base / "bin"
-            bin_dir.mkdir()
+            _mock_unavailable_count(bin_dir)
             seen = base / "esearch.args"
-            for name in ("esearch", "efetch"):
-                tool = bin_dir / name
-                tool.write_text(
-                    "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$GENEIN_FAKE_ESEARCH_ARGS\"\nexit 1\n",
-                    encoding="utf-8",
-                )
-                tool.chmod(0o755)
             result = _run(
                 ["bash", "scripts/ops/db_manager.sh", "setup"],
                 {
@@ -189,8 +194,11 @@ class LocalReferenceFastaTests(unittest.TestCase):
                 },
             )
             text = result.stdout + result.stderr
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("[DATABASE_COUNT_UNAVAILABLE]", text)
             self.assertIn('DB_QUERY="Orbivirus"[Organism]', text)
             self.assertIn('"Orbivirus"[Organism]', seen.read_text(encoding="utf-8"))
+            self.assertNotIn("unexpected efetch", seen.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

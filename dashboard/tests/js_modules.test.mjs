@@ -9,8 +9,9 @@ import { createElement, replaceContent, setText } from "../js/dom.js";
 import { analysisDimensions, outcomePanel } from "../js/components.js";
 import { renderResults, renderTrack } from "../js/operational.js";
 import { parseRoute, routeHref, startRouter } from "../js/router.js";
-import { ACTIVE_JOB_STORAGE_KEY, createStore, loadActiveJob, persistActiveJob } from "../js/state.js";
+import { ACTIVE_JOB_STORAGE_KEY, activateJob, createStore, loadActiveJob, persistActiveJob } from "../js/state.js";
 import { postForm } from "../js/api.js";
+import { renderComparison } from "../js/analytics.js";
 
 test("upload preserves form bytes, reports progress and retains HTTP errors", async () => {
   const previous = globalThis.XMLHttpRequest;
@@ -48,15 +49,76 @@ function fakeDocument() {
   return {
     createElement(tagName) {
       return {
-        tagName: tagName.toUpperCase(), attributes: new Map(), children: [], dataset: {}, className: "", textContent: "",
+        tagName: tagName.toUpperCase(), attributes: new Map(), children: [], events: {}, dataset: {}, className: "", textContent: "",
         setAttribute(name, value) { this.attributes.set(name, String(value)); },
         getAttribute(name) { return this.attributes.get(name) || null; },
-        addEventListener() {}, append(...children) { this.children.push(...children); },
+        addEventListener(name, listener) { this.events[name] = listener; }, append(...children) { this.children.push(...children); },
       };
     },
     createTextNode(value) { return { nodeType: 3, textContent: String(value) }; },
   };
 }
+
+test("database failure states keep the original selection after reload", async (t) => {
+  const previous = { document: globalThis.document, location: globalThis.location, sessionStorage: globalThis.sessionStorage };
+  globalThis.document = fakeDocument();
+  globalThis.location = { hash: "" };
+  const memory = new Map();
+  globalThis.sessionStorage = { getItem: key => memory.get(key), setItem: (key, value) => memory.set(key, value) };
+  t.after(() => Object.assign(globalThis, previous));
+  const responses = [
+    ["DATABASE_LIMIT_EXCEEDED", "Consulta do banco acima do limite", { records: 25001, limit: 20000 }],
+    ["DATABASE_COUNT_UNAVAILABLE", "Contagem do banco indisponível", null],
+    ["DATABASE_NO_RECORDS", "Consulta do banco sem registros", null],
+    ["DATABASE_DOWNLOAD_INCOMPLETE", "Download do banco incompleto ou inválido", null],
+  ];
+  let response;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(url, "/api/job/banco-qa");
+    return Response.json(response);
+  });
+  const elements = (node) => [node, ...(node.children || []).flatMap(elements)];
+  for (const [type, title, details] of responses) {
+    response = { action: "build_db", status: "failed", failure_type: type, failure_details: details };
+    const draft = { database: "custom", dbQuery: "selecao-ficticia" };
+    activateJob(createStore({}), "banco-qa", "Preparando banco", draft);
+    const store = createStore({ activeJob: loadActiveJob(), wizard: { sample: "amostra-qa" } });
+    const nodes = elements(await renderTrack(store, () => {}));
+    assert.ok(nodes.some(node => node.textContent === title));
+    if (details) assert.ok(nodes.some(node => node.textContent.includes("25.001 registros") && node.textContent.includes("20.000")));
+    assert.ok(!nodes.some(node => node.textContent === "Revisar e reexecutar"));
+    nodes.find(node => node.textContent === "Voltar à seleção do banco").events.click();
+    assert.equal(globalThis.location.hash, "#/new");
+    assert.deepEqual(store.get().wizard, { sample: "amostra-qa", loaded: false, step: 1, ...draft });
+  }
+});
+
+test("compare distinguishes a configured decoy, a disabled decoy and missing provenance", async (t) => {
+  const previous = { document: globalThis.document, Node: globalThis.Node, getComputedStyle: globalThis.getComputedStyle };
+  globalThis.document = fakeDocument();
+  globalThis.Node = class {};
+  globalThis.getComputedStyle = () => ({ getPropertyValue: () => "" });
+  t.after(() => Object.assign(globalThis, previous));
+  const ids = ["fixture-configured", "fixture-disabled", "fixture-legacy"];
+  const prefixes = ["/fixture/decoy", "", undefined];
+  const runs = ids.map((run_id, number) => ({
+    run_id, metadata: { sample_id: "Amostra fictícia" }, validation: { status: "EVIDENCE_VALID" },
+    provenance: { effective_parameters: { pipeline: { evidence: { composite_db: prefixes[number] } } } },
+    gates: [],
+  }));
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url === "/api/history") return Response.json({ runs: ids.map(run_id => ({ run_id, evidence_v2: true, valid_alpha2: true })) });
+    assert.match(url, /^\/api\/evidence\/analytics\/compare\?/);
+    return Response.json({ runs, compatibility: { overlay_allowed: true } });
+  });
+  const elements = (node) => [node, ...(node.children || []).flatMap(elements)];
+  const nodes = elements(await renderComparison(ids));
+  const identity = nodes.find(node => node.tagName === "TABLE" && node.children[0].textContent === "Identidade e compatibilidade");
+  const column = identity.children[1].children[0].children.findIndex(cell => cell.textContent === "Banco competitivo (decoy)");
+  assert.ok(column >= 0);
+  assert.deepEqual(identity.children[2].children.map(row => row.children[column].children[0].textContent),
+    ["Configurado", "Sem banco configurado", "Não registrado"]);
+});
 
 test("tracking opens the matching result and an unknown ID does not substitute another run", async (t) => {
   const previous = globalThis.document;
@@ -233,10 +295,10 @@ test("sample import remains available in the guided flow", () => {
 test("custom NCBI database remains available outside the catalog", () => {
   const operational = fs.readFileSync(path.join(MODULE_DIR, "operational.js"), "utf8");
   const advanced = fs.readFileSync(path.join(MODULE_DIR, "advanced.js"), "utf8");
-  assert.match(operational, /Outro vírus \/ banco customizado — query NCBI/);
+  assert.match(operational, /Consulta do banco customizado no NCBI/);
   assert.match(operational, /db_query/);
   assert.match(operational, /CUSTOM_DATABASE/);
-  assert.match(advanced, /Outro vírus \/ banco customizado — query NCBI/);
+  assert.match(advanced, /Consulta do banco customizado no NCBI/);
   assert.match(advanced, /build-db-query/);
   assert.match(advanced, /build-db-taxid/);
   assert.match(advanced, /contig-db-query/);

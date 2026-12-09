@@ -106,7 +106,8 @@ fetch_ncbi_fasta() {
         status=$?
       fi
     fi
-    if [[ "$status" -eq 0 && -s "$output" ]] && grep -q '^>' "$output"; then
+    if [[ "$status" -eq 0 && -s "$output" ]] && grep -q '^>' "$output" &&
+        ! grep -Eiq '^[[:space:]]*(ERROR:|curl:[[:space:]]*\([1-9][0-9]*\))' "$error_log"; then
       rm -f "$error_log"
       return 0
     fi

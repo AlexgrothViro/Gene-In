@@ -6,6 +6,12 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 
 `genein --version` informa a versão e o commit da fonte em execução, inclusive quando o ambiente Python foi preparado com outra cópia do Motor.
 
+### Preparação do banco e comparação no painel
+
+- O painel diferencia uma consulta sem registros, acima do limite, com contagem indisponível ou com transferência inválida. Em caso de falha, **Voltar à seleção do banco** recupera o formulário sem alterar a amostra selecionada.
+- A preparação interrompe o download quando a contagem obrigatória fica indisponível ou excede o limite. Antes de substituir uma referência, confere a resposta e constrói os índices temporários. Uma falha ao ativar o índice restaura a referência anterior.
+- O comparador exibe o banco competitivo configurado para cada execução. Registros antigos sem essa informação aparecem como **Não registrado**.
+
 ### Regras de decisão após a revisão de 02/12/2026
 
 Motivo: a revisão pré-lançamento de 02/12/2026 (amostra sintética suja com hospedeiro, bactéria e vírus divergente em 5%, e controle negativo sujo) mostrou o controle negativo como `DETECTED`, com bases "cobertas" por hits acidentais de 12–20 pb, e contigs virais limpos como `NON_TARGET_BEST`/`AMBIGUOUS`. Revisão científica `scientific_review_20261202_v1`; perfil `open-analysis` 3.0 → 3.1. Execuções anteriores mantêm a revisão e o perfil com que foram feitas.

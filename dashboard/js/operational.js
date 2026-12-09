@@ -664,6 +664,17 @@ function reviewRerun(store, run) {
   location.hash = "#/new";
 }
 
+const UNVALIDATED_RUN_STATUSES = new Set(["EVIDENCE_INVALID", "LEGACY_INCOMPATIBLE"]);
+
+function revalidateButton(run) {
+  return button("Revalidar arquivos", async () => {
+    try {
+      await getJSON(`/api/evidence/result?run=${encodeURIComponent(run.id)}&refresh=1`);
+      toast("Revalidação solicitada. Atualize os resultados em instantes.");
+    } catch (error) { toast(error.message, "error"); }
+  }, "secondary");
+}
+
 export async function renderResults(store, selectedRunId = "") {
   const root = h("div", { class: "stack" }, [pageHeader("Operação", "Resultados", "Conclusões e artefatos da análise com sua rastreabilidade técnica.")]);
   const history = await getJSON("/api/history").catch(() => ({ runs: [] }));
@@ -686,19 +697,19 @@ export async function renderResults(store, selectedRunId = "") {
   if (run.jobStatus && run.jobStatus !== run.status) {
     root.append(statusPanel("empty", `Status técnico do job: ${jobLabel(run.jobStatus)}`, "O estado do job não é evidência científica."));
   }
-  if (["failed", "cancelled"].includes(run.status)) {
+  if (UNVALIDATED_RUN_STATUSES.has(run.compatibilityStatus)) {
+    // A análise terminou; foram os arquivos que não passaram na validação deste aplicativo.
+    root.append(statusPanel("error", "Arquivos não validados", `A análise terminou, mas os arquivos não passaram na validação deste aplicativo e o resultado não é exibido. ${run.compatibilityMessage}`.trim()));
+    root.append(revalidateButton(run));
+    if (run.runDir) root.append(panel("Arquivos da execução — não validados", [artifactActions(run)]));
+  } else if (["failed", "cancelled"].includes(run.status)) {
     root.append(statusPanel("error", `Execução: ${jobLabel(run.status)}`, "A análise não concluiu. Arquivos parciais servem para inspeção técnica; não constituem resultado final nem ausência de candidatos."));
     if (run.runDir) root.append(panel("Saídas parciais — análise incompleta", [artifactActions(run)]));
   } else if (run.status === "validation_pending") {
     root.append(statusPanel("empty", "Validando resultados", "Os arquivos estão sendo verificados em segundo plano. Atualize esta página em instantes."));
     root.append(button("Atualizar resultados", () => location.reload(), "secondary"));
   } else if (run.evidence) {
-    root.append(button("Revalidar arquivos", async () => {
-      try {
-        await getJSON(`/api/evidence/result?run=${encodeURIComponent(run.id)}&refresh=1`);
-        toast("Revalidação solicitada. Atualize os resultados em instantes.");
-      } catch (error) { toast(error.message, "error"); }
-    }, "secondary"));
+    root.append(revalidateButton(run));
     try {
       const summary = await getJSON(`/api/evidence/analytics?run=${encodeURIComponent(run.id)}`);
       if (!summary.validation.valid) {

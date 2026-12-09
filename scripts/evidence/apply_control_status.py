@@ -51,8 +51,9 @@ def main() -> None:
             previous.get("provenance", {}),
             previous.get("run_id"),
             policy,
-            fragments=compact_fragments(iter_tsv(directory / "fragment_evidence.tsv"))
-            if (directory / "fragment_evidence.tsv").is_file() else None,
+            fragments=next((compact_fragments(iter_tsv(path)) for path in (directory / "fragment_evidence.tsv.gz",
+                                                                          directory / "fragment_evidence.tsv")
+                            if path.is_file()), None),
         )
         result["controls"]["metrics"] = dict(status)
         result["control_metrics"] = dict(status)

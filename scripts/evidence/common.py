@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import hashlib
 import json
 import math
@@ -50,7 +51,10 @@ def read_tsv(path: str | Path) -> list[dict[str, str]]:
 def iter_tsv(path: str | Path) -> Iterator[dict[str, str]]:
     """Read rows with the same validation and ordering without retaining the table."""
     configure_csv_field_limit()
-    with Path(path).open("r", encoding="utf-8", errors="strict", newline="") as handle:
+    source = Path(path)
+    # O Gene-In Desktop grava algumas tabelas como .tsv.gz; a leitura aceita os dois.
+    opener = gzip.open if source.suffix == ".gz" else Path.open
+    with opener(source, "rt", encoding="utf-8", errors="strict", newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         if not reader.fieldnames:
             raise ValueError(f"TSV has no header: {path}")

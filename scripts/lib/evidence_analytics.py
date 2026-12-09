@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 from pathlib import Path
 
@@ -19,6 +20,20 @@ DATASETS = {
     "template_lineage": "template_lineage.tsv",
 }
 MAX_DATASET_ROWS = 500
+
+
+def _dataset_path(run_dir: Path, filename: str) -> Path:
+    """Tabela .tsv ou, se só ela existir, a forma .tsv.gz gravada pelo Gene-In Desktop."""
+    path = run_dir / filename
+    if path.is_file() or not filename.endswith(".tsv"):
+        return path
+    compressed = run_dir / f"{filename}.gz"
+    return compressed if compressed.is_file() else path
+
+
+def _open_text(path: Path):
+    opener = gzip.open if path.suffix == ".gz" else Path.open
+    return opener(path, "rt", encoding="utf-8", errors="strict", newline="")
 
 
 class EvidenceAnalyticsService:
@@ -49,7 +64,7 @@ class EvidenceAnalyticsService:
 
     @staticmethod
     def _read_tsv(path: Path) -> tuple[list[str], list[dict]]:
-        with path.open("r", encoding="utf-8", errors="strict", newline="") as handle:
+        with _open_text(path) as handle:
             reader = csv.DictReader(handle, delimiter="\t")
             if not reader.fieldnames or any(not field for field in reader.fieldnames):
                 raise ValueError("cabeçalho TSV inválido")
@@ -57,8 +72,8 @@ class EvidenceAnalyticsService:
         return list(reader.fieldnames), rows
 
     def _dataset_status(self, run_dir: Path, name: str, valid: bool) -> dict:
-        path = run_dir / DATASETS[name]
-        base = {"dataset": name, "artifact": DATASETS[name]}
+        path = _dataset_path(run_dir, DATASETS[name])
+        base = {"dataset": name, "artifact": path.name}
         if not path.is_file():
             return {**base, "status": "missing", "rows": None}
         if not valid:
@@ -70,7 +85,7 @@ class EvidenceAnalyticsService:
             if cached is not None and cached[0] == signature:
                 count = cached[1]
             else:
-                with path.open("r", encoding="utf-8", errors="strict", newline="") as handle:
+                with _open_text(path) as handle:
                     reader = csv.reader(handle, delimiter="\t")
                     header = next(reader, None)
                     if not header or any(not field for field in header):
@@ -228,7 +243,7 @@ class EvidenceAnalyticsService:
         run_id, run_dir, _, inspection, _ = self._run(run_id)
         if not inspection.get("valid_alpha2"):
             raise ValueError("execução inválida ou incompatível para exploração analítica")
-        path = (run_dir / DATASETS[dataset]).resolve()
+        path = _dataset_path(run_dir, DATASETS[dataset]).resolve()
         if path.parent != run_dir:
             raise ValueError("caminho de artefato inválido")
         if not path.is_file():

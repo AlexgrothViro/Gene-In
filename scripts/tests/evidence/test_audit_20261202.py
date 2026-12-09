@@ -198,7 +198,10 @@ class AlertTests(unittest.TestCase):
 class BatchReclassificationTests(unittest.TestCase):
     def test_batch_reclassification_reads_the_fragment_table(self):
         source = (ROOT / "scripts/evidence/apply_control_status.py").read_text(encoding="utf-8")
-        self.assertIn('fragments=compact_fragments(iter_tsv(directory / "fragment_evidence.tsv"))', source)
+        # Lê a tabela de fragmentos .tsv do Motor ou a .tsv.gz gravada pelo Gene-In Desktop.
+        self.assertIn("compact_fragments(iter_tsv(path))", source)
+        self.assertIn('"fragment_evidence.tsv.gz"', source)
+        self.assertIn('"fragment_evidence.tsv")', source)
         run = (ROOT / "scripts/evidence/run.sh").read_text(encoding="utf-8")
         self.assertIn('--fragments "$OUTDIR/fragment_evidence.tsv"', run)
         self.assertLess(run.index("competitive_hits.py"), run.index("build_loci.py"))
@@ -228,6 +231,17 @@ class CompactFragmentsTests(unittest.TestCase):
                 dict(qseqid="m", assembly_method="spades")]
         self.assertEqual({row["qseqid"]: row["assembly_method"] for row in compact_fragments(iter(rows))},
                          {"r1": "read_level", "c1": "assembled", "m": "assembled"})
+
+    def test_compact_fragments_streams_the_gzipped_table(self):
+        import gzip
+        from classify_sample import compact_fragments
+        from common import iter_tsv
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fragment_evidence.tsv.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                handle.write("qseqid\tassembly_method\nr1\tread_level\nr1\tread_level\nc1\tmegahit\nm\tread_level\nm\tspades\n")
+            rows = {row["qseqid"]: row["assembly_method"] for row in compact_fragments(iter_tsv(path))}
+        self.assertEqual(rows, {"r1": "read_level", "c1": "assembled", "m": "assembled"})
 
 
 if __name__ == "__main__":

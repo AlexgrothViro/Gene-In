@@ -876,3 +876,12 @@ def test_builder_1_0_2_accepted(tmp_path):
         unmapped_r1=[], unmapped_r2=[],
     )
     assert importer.inspect_builder_dir(directory).version == "1.0.2"
+
+
+def test_builder_1_1_0_accepted(tmp_path):
+    directory = _make_builder_dir(
+        tmp_path / "builder110", version="1.1.0", status="ok",
+        contigs=[("contig_1", "ACGT" * 60)], fragments=[("contig_1", "ACGT" * 60)],
+        unmapped_r1=[], unmapped_r2=[],
+    )
+    assert importer.inspect_builder_dir(directory).version == "1.1.0"

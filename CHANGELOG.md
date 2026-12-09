@@ -2,7 +2,7 @@
 
 ## 2.1.0 — candidata ainda não publicada
 
-O pacote oficial e a verificação de instalação da entrega final estão pendentes. O Motor aceita saídas do Builder `1.0.0`, `1.0.1` e `1.0.2` e recusa saídas do Builder `1.1.0`.
+O pacote oficial e a verificação de instalação da entrega final estão pendentes. O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2` e `1.1.0`.
 
 `genein --version` informa a versão e o commit da fonte em execução, inclusive quando o ambiente Python foi preparado com outra cópia do Motor.
 

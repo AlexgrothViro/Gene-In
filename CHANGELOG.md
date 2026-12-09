@@ -11,6 +11,9 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 - O painel diferencia uma consulta sem registros, acima do limite, com contagem indisponível ou com transferência inválida. Em caso de falha, **Voltar à seleção do banco** recupera o formulário sem alterar a amostra selecionada.
 - A preparação interrompe o download quando a contagem obrigatória fica indisponível ou excede o limite. Antes de substituir uma referência, confere a resposta e constrói os índices temporários. Uma falha ao ativar o índice restaura a referência anterior.
 - O comparador exibe o banco competitivo configurado para cada execução. Registros antigos sem essa informação aparecem como **Não registrado**.
+- A contagem e o download leem o mesmo resultado de busca (`esearch` salvo uma vez). Um banco do NCBI atualizado entre as duas consultas não aparece mais como download incompleto.
+- O laudo usa os mesmos termos do comparador para o banco competitivo (**Configurado**, **Sem banco configurado**, **Não registrado**) e mostra a montagem `consensus` como **MULTI — SPAdes, metaSPAdes e Velvet**.
+- Um FASTQ com `.` na sequência recebe uma mensagem própria, que pede a conversão para `N`. O painel avisa que a ordem R1/R2 só é conferida quando os cabeçalhos marcam o membro do par, e o limite do envio deixa margem para os campos do formulário.
 
 ### Regras de decisão após a revisão de 02/12/2026
 

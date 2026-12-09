@@ -78,6 +78,9 @@ fetch_ncbi_fasta() {
   local ncbi_db="$2"
   local query="$3"
   local retmax="${4:-}"
+  # Optional saved esearch result: the download then reads the same search
+  # snapshot (WebEnv) whose count the caller has already checked.
+  local snapshot="${5:-}"
   local retries="${EDIRECT_RETRIES:-3}"
   local delay="${EDIRECT_RETRY_DELAY:-5}"
   local attempt status error_log
@@ -91,7 +94,13 @@ fetch_ncbi_fasta() {
   for ((attempt = 1; attempt <= retries; attempt++)); do
     rm -f "$output"
     log_info "EDirect tentativa ${attempt}/${retries} (db=${ncbi_db})..."
-    if [[ -n "$retmax" ]]; then
+    if [[ -n "$snapshot" ]]; then
+      if efetch -format fasta < "$snapshot" >> "$output" 2>"$error_log"; then
+        status=0
+      else
+        status=$?
+      fi
+    elif [[ -n "$retmax" ]]; then
       if esearch -db "$ncbi_db" -query "$query" -retmax "$retmax" 2>"$error_log" | \
           efetch -format fasta >> "$output" 2>>"$error_log"; then
         status=0

@@ -1245,7 +1245,7 @@ def _run_job(job_id, action, params, leases):
                     "PROCESS_KILLED": "Processo morto por SIGKILL. Pode ter sido encerrado pelo sistema por falta de memória ou por uma ação externa; confira o log do sistema.",
                     "PROCESS_TERMINATED": "Processo interrompido por SIGTERM (sinal de término externo).",
                     "QC_NO_READS": "Nenhuma leitura restou após o controle de qualidade. Abra o relatório de QC para conferir as contagens.",
-                }.get(failure_type, f"Processo encerrou com código de erro {rc}")
+                }.get(failure_type, f"Processo encerrou com código de erro {rc}.")
                 jobs[job_id].update({
                     "status": "failed",
                     "failure_type": failure_type,

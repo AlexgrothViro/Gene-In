@@ -95,7 +95,7 @@ db_manager_cleanup() {
   else
     rm -f -- "${PREVIOUS_FASTA:-}"
   fi
-  rm -f "${REF_TMP:-}" "${NORMALIZED_FASTA:-}"
+  rm -f "${REF_TMP:-}" "${NORMALIZED_FASTA:-}" "${SEARCH_SNAPSHOT:-}"
   if [[ -n "${BLAST_BUILD_DIR:-}" && -d "${BLAST_BUILD_DIR}" ]]; then
     rm -rf -- "${BLAST_BUILD_DIR}"
   fi
@@ -419,7 +419,11 @@ if [[ "$LOCAL_REFERENCE" -eq 0 && ( ! -s "$REF_FASTA" || "$REFRESH_CUSTOM" -eq 1
   if [[ -z "$DB_RETMAX" && "${DB_ALLOW_LARGE:-0}" != "1" ]]; then
     [[ "$DB_MAX_SEQUENCES" =~ ^[1-9][0-9]{0,14}$ ]] || log_error "O limite de registros deve ser um inteiro positivo válido."
     log_info "Verificando a contagem (NCBI_DB=${NCBI_DB}; DB_QUERY=${DB_QUERY})..."
-    if ! QUERY_COUNT="$(esearch -db "$NCBI_DB" -query "$DB_QUERY" 2>/dev/null | xtract -pattern ENTREZ_DIRECT -element Count 2>/dev/null)" ||
+    # The count and the download read the same search result, so a database
+    # updated between two queries cannot look like an incomplete download.
+    SEARCH_SNAPSHOT="$(mktemp "${REF_FASTA}.search.XXXXXX")"
+    if ! esearch -db "$NCBI_DB" -query "$DB_QUERY" > "$SEARCH_SNAPSHOT" 2>/dev/null ||
+        ! QUERY_COUNT="$(xtract -pattern ENTREZ_DIRECT -element Count < "$SEARCH_SNAPSHOT" 2>/dev/null)" ||
         [[ ! "$QUERY_COUNT" =~ ^(0|[1-9][0-9]{0,14})$ ]]; then
       log_error "[DATABASE_COUNT_UNAVAILABLE] Não foi possível confirmar a contagem. A preparação parou antes do download."
     fi
@@ -432,7 +436,7 @@ if [[ "$LOCAL_REFERENCE" -eq 0 && ( ! -s "$REF_FASTA" || "$REFRESH_CUSTOM" -eq 1
   fi
   log_info "Baixando FASTA (NCBI_DB=${NCBI_DB}; DB_QUERY=${DB_QUERY}${DB_RETMAX:+; DB_RETMAX=${DB_RETMAX}})..."
   REF_TMP="$(mktemp "${REF_FASTA}.download.XXXXXX")"
-  if ! fetch_ncbi_fasta "$REF_TMP" "$NCBI_DB" "$DB_QUERY" "$DB_RETMAX"; then
+  if ! fetch_ncbi_fasta "$REF_TMP" "$NCBI_DB" "$DB_QUERY" "$DB_RETMAX" "${SEARCH_SNAPSHOT:-}"; then
     log_error "[DATABASE_DOWNLOAD_INCOMPLETE] O download não pôde ser validado. Os arquivos anteriores foram preservados."
   fi
   if ! DOWNLOAD_COUNT="$(python3 "${SCRIPTS_ROOT}/lib/input_validation.py" fasta "$REF_TMP")" ||

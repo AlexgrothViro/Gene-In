@@ -120,6 +120,19 @@ printf '>novo\\nACGT\\n'
         self.tool('efetch', "cat >/dev/null\nprintf '>novo\\nACGT\\n'\necho 'curl: (56) interrupted fixture' >&2\n")
         self.assertIn('[DATABASE_DOWNLOAD_INCOMPLETE]', self.prepare())
 
+    def test_count_and_download_read_the_same_search(self):
+        searches = self.root / 'searches'
+        self.tool('esearch', f"echo x >> '{searches}'\nprintf 'busca-unica\\n'\n")
+        self.tool('efetch', f"""grep -qx busca-unica || exit 9
+touch "$FAKE_FETCH_MARK"
+printf '>novo\\nACGT\\n'
+""")
+        self.counting_tool('echo 2')
+        self.assertIn('[DATABASE_DOWNLOAD_INCOMPLETE]', self.prepare())
+        self.assertTrue(self.fetch.is_file())
+        self.assertEqual(searches.read_text(encoding='ascii').count('x'), 1)
+        self.assertFalse(list(self.ref.parent.glob('custom.fa.search.*')))
+
     def test_builder_failure_leaves_the_previous_reference_and_index_in_place(self):
         self.counting_tool('echo 1')
         self.tool('makeblastdb', 'echo builder-fixture-failure >&2\nexit 19\n')

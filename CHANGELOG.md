@@ -46,6 +46,20 @@ Motivo: a revisão pré-lançamento de 02/12/2026 (amostra sintética suja com h
 - `--builder-dir` aceita também o Builder 1.0.2 (portão de memória no `indice`; produtos iguais aos da 1.0.1).
 - Painel: arquivo acima de 500 MB é recusado já no navegador, com a indicação de usar "Importar por caminho", que lê o FASTQ do disco; as mensagens do servidor dizem o mesmo.
 
+### Correções da comparação com o Desktop (09/12/2026)
+
+A comparação regra a regra e a execução com as mesmas entradas, registradas no `RESULTADOS.md` do Gene-In Desktop, mostraram quatro defeitos no Motor que o Desktop já tinha corrigido. Eles foram corrigidos com o mesmo código do Desktop, e cada um tem um teste que falha na revisão anterior (`457873e`). O Motor também recebeu a regra nova do negativo limpo. A revisão científica (`scientific_review_20261202_v1`) e o perfil não mudaram. A decisão sobre uma revisão nova para a regra do negativo fica com o autor.
+
+| Regra | Antes | Agora | Teste |
+|---|---|---|---|
+| Identidade do NCBI no BLAST (`aggregate_hsps.py`) | Com um banco montado com `-parse_seqids` sobre accessions, o `sseqid` ficava `ref\|NC_…\|`. O remapeamento abortava, os hits ficavam sem rótulo, e contigs de hospedeiro e de bactéria viravam candidatos | Os invólucros `ref`, `gb`, `emb`, `dbj`, `tpg`, `tpe` e `tpd`, com ou sem `gi\|N\|`, viram `accession.version`. Identificadores próprios com `\|` não mudam, e o campo bruto fica em `raw_fields` | `test_ncbi_subject_identity.py` |
+| Controle positivo no lote (`collect_batch_metrics.py`) | Usava o maior suporte da biblioteca, de qualquer vírus | Só os loci do alvo declarado, pela referência ou pelo táxon do painel. Sem eles, fica `NA` e `NOT_QUALIFIED` | `test_batch_control_support.py` |
+| Suporte não medido no lote (`collect_batch_metrics.py`, `evaluate_controls.py`) | O `0` de métrica não medida entrava como RPM 0, dava `CONTROL_NOT_DETECTED` e podia levar a `DETECTED` | Só o suporte com status `SUPPORT_AVAILABLE` é lido; o resto vira `NA`. Com `NA`, a amostra fica `NOT_EVALUATED` (`MISSING_NORMALIZED_READ_SUPPORT`), sem razão calculada. O documento continua gravando `0` | `test_batch_control_support.py`, `test_etapa5_artifacts_metrics.py` |
+| Negativo limpo no lote (`collect_batch_metrics.py`) | O negativo sem locus do alvo tinha RPM 0, medido ou não | Os negativos somam os candidatos e os loci exploratórios do alvo com suporte medido. Sem locus do alvo, o `0` só vale se `blast_search_complete` for `true` e a etapa `read_remapping` estiver `done`; senão fica `NA`. Amostras e positivos contam só os candidatos | `test_batch_control_support.py` |
+| Resgate com reads do SRA (`sample_steps.sh`) | O AWK tomava o spot `.1`/`.2` como marca do mate. R1 e R2 geravam cabeçalhos repetidos e a checagem de unicidade abortava o resgate | `rescue_fastq_to_fasta.py` separa os mates pelo arquivo ou pela descrição e preserva o spot. A unicidade dos `qseqid` é conferida antes de o FASTA ser usado | `test_rescue_fastq_to_fasta.py` |
+
+Também: no `test_host_filter.py`, o mate R2 não-hospedeiro do dado sintético deixou de repetir o R1. A recusa de R1 e R2 idênticos está correta, e o erro era do teste.
+
 ## 2026-12-02 — entrada do Builder, parâmetros experimentais e organização da fonte
 
 - `genein run --builder-dir` importa a pasta de saída do Gene-In Builder 1.0.0 ou 1.0.1: confere os produtos e os hashes declarados e leva contigs, fragmentos e leituras não montadas à coleta; os fragmentos restritos (< 50 pb) são contados, não buscados (PR #19). As leituras não montadas entram inteiras a partir de 20 pb, como no Gene-In Desktop (antes, só as de 20–100 pb, e as de 150 pb ficavam de fora); acima de 250.000 nenhuma é coletada e o relatório mostra `UNASSEMBLED_READS_ABOVE_LIMIT` (ajuste com `UNASSEMBLED_MAX_READS`). Elas entram no mesmo nível (`read_level`) das leituras do resgate. As leituras da amostra (`--fastq`) continuam limitadas a 20–100 pb.

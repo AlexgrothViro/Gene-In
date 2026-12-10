@@ -11,7 +11,7 @@ import { renderResults, renderTrack } from "../js/operational.js";
 import { parseRoute, routeHref, startRouter } from "../js/router.js";
 import { ACTIVE_JOB_STORAGE_KEY, activateJob, createStore, loadActiveJob, persistActiveJob } from "../js/state.js";
 import { postForm } from "../js/api.js";
-import { renderComparison } from "../js/analytics.js";
+import { provenanceRows, renderAnalytics, renderComparison } from "../js/analytics.js";
 
 test("upload preserves form bytes, reports progress and retains HTTP errors", async () => {
   const previous = globalThis.XMLHttpRequest;
@@ -417,4 +417,92 @@ test("charts keep unmeasured (null) metrics out of the plotted values", async (t
   assert.equal(plotted, undefined);
   supportChart([{ locus_id: "L1", unique_templates: 0, distinct_starts: 0, proper_pair_templates: 0 }]);
   assert.deepEqual(plotted.map(row => row.value), [0, 0, 0]);
+});
+
+test("the analytics return link preserves the selected result even if the explorer cannot load", async () => {
+  const { document: previousDocument, fetch: previousFetch } = globalThis;
+  globalThis.document = fakeDocument();
+  globalThis.fetch = async () => new Response("Unavailable", { status: 503 });
+  try {
+    const runId = "run & 1";
+    const page = await renderAnalytics(runId);
+    const link = page.children[0].children.at(-1).children[0];
+    assert.equal(link.textContent, "Voltar aos resultados");
+    const { route, params } = parseRoute(link.getAttribute("href"));
+    assert.equal(route, "results");
+    assert.equal(params.get("run"), runId);
+  } finally {
+    globalThis.document = previousDocument;
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("provenance presents build, database hashes and parameter origins as readable rows", () => {
+  const rows = provenanceRows({
+    build_identity: {
+      desktop: { version: "0.1.7", commit: "desktop-sha" },
+      engine: { version: "2.0.2", commit: "engine-sha" },
+    },
+    database_identity: { index_set_sha256: "index-sha" },
+    effective_parameters: { blast_word_size: 11 },
+    parameter_origins: { blast_word_size: "default" },
+    tools: { blastn: { version: "2.0", sha256: "tool-sha" } },
+  });
+  assert.deepEqual(rows.slice(0, 6), [
+    { key: "build_identity.desktop.version", value: "0.1.7" },
+    { key: "build_identity.desktop.commit", value: "desktop-sha" },
+    { key: "build_identity.engine.version", value: "2.0.2" },
+    { key: "build_identity.engine.commit", value: "engine-sha" },
+    { key: "database_identity.index_set_sha256", value: "index-sha" },
+    { key: "effective_parameters.blast_word_size", value: 11 },
+  ]);
+  assert.equal(rows[6].key, "parameter_origins.blast_word_size");
+  assert.equal(rows[6].value, "padrão");
+  assert.deepEqual(rows[7], {
+    key: "tools", value: JSON.stringify({ blastn: { version: "2.0", sha256: "tool-sha" } }),
+  });
+});
+
+test("provenance rows show the Motor's recorded assembler and decoy as separate readable rows", () => {
+  const rows = provenanceRows({
+    effective_parameters: { pipeline: { assembler: "spades", evidence: { composite_db: "/ficticio/banco" } }, evidence: { sample_id: "amostra" } },
+    parameters: { sample_id: "amostra" },
+  });
+  assert.ok(rows.some(row => row.key === "effective_parameters.pipeline.assembler" && row.value === "spades"));
+  assert.ok(rows.some(row => row.key === "effective_parameters.pipeline.evidence.composite_db" && row.value === "/ficticio/banco"));
+  assert.ok(rows.some(row => row.key === "parameters" && row.value === JSON.stringify({ sample_id: "amostra" })));
+});
+
+test("a completed batch shows each sample's conclusion and the batch files, not the single-sample explorer", async (t) => {
+  const previous = { document: globalThis.document, Node: globalThis.Node };
+  globalThis.document = fakeDocument();
+  globalThis.Node = class {};
+  t.after(() => Object.assign(globalThis, previous));
+  const store = createStore({});
+  const requested = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    requested.push(url);
+    if (url === "/api/history") return Response.json({ runs: [
+      { run_id: "lote-ficticio", sample: "lote-a", action: "evidence_batch", execution_status: "done", job_status: "not_started",
+        evidence_v2: true, valid_alpha2: true },
+    ] });
+    if (url.startsWith("/api/evidence/result?")) return Response.json({ valid_alpha2: true, evidence_v2: { samples: [
+      { sample_id: "amostra-1", analysis_outcome: "NO_SIGNAL", control_status: "NOT_EVALUATED" },
+      { sample_id: "controle-neg", analysis_outcome: "NO_SIGNAL", control_status: "CONTROL_NOT_DETECTED" },
+    ] } });
+    return new Response("unexpected", { status: 500 });
+  });
+  const elements = (node) => [node, ...(node.children || []).flatMap(elements)];
+  const nodes = elements(await renderResults(store, "lote-ficticio"));
+  const texts = nodes.map(node => node.textContent || "");
+  assert.ok(texts.includes("Lote concluído"), texts.join(" | "));
+  assert.ok(texts.includes("amostra-1") && texts.includes("controle-neg"));
+  assert.ok(texts.includes("Não avaliado"));
+  assert.ok(!texts.some(text => text.startsWith("Status técnico do job")));
+  assert.ok(!texts.includes("Abrir explorador avançado"));
+  for (const type of ["batch_report", "control_status", "provenance"]) {
+    assert.ok(nodes.some(node => node.getAttribute?.("href") === `/api/evidence/artifact?run=lote-ficticio&type=${type}`), type);
+  }
+  assert.ok(!requested.some(url => url.startsWith("/api/evidence/analytics")), requested.join(" | "));
+  assert.ok(!requested.some(url => url.startsWith("/api/desktop/")), requested.join(" | "));
 });

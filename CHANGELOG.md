@@ -19,6 +19,7 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 - Evidence com banco composto e sem `--subject-labels` grava a falha como entrada inválida (`INPUT_INVALID`) e a causa no estado da execução. Antes gravava `UNKNOWN` e o comando `false`, o que o painel mostrava como falha técnica desconhecida.
 - Reconstruir um banco BLAST não apaga mais arquivos que compartilham o prefixo do banco nem as gerações anteriores. Antes, a promoção apagava todo arquivo `<prefixo>.*` fora do índice ativo, inclusive o FASTA de origem `<prefixo>.fa` ou uma tabela de rótulos guardada ao lado, e removia gerações que execuções antigas podiam referenciar. Correção portada do Desktop (`d031063`). As gerações antigas ficam em `.<nome>.generations/` até serem apagadas à mão (ver [Uso e bancos](docs/uso-e-bancos.md)).
 - O grafo de evidências de uma execução do Desktop (com `hsp_evidence.tsv.gz`) guarda a tabela de HSPs descompactada e conferida pelo SHA-256. Antes o Motor lia a execução, mas gravava o `hsp_evidence.tsv` do grafo só com o cabeçalho e uma nota de sidecar ausente (correção portada do Desktop).
+- `RELEASE.json` não chama mais o repositório de público (em 10/12/2026 ele é privado) e ganha `repository_note`, que registra a escolha pendente do repositório público do Motor. O checklist interno de publicação descreve o estado do `Gene-In`, do PR #1, da cópia pública `GENE-IN-2.0.0` (congelada em `c4da44a`) e do Builder `1.1.0`, e o que muda em cada opção de casa pública.
 
 ### Preparação do banco e comparação no painel
 

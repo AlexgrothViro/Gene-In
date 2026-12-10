@@ -160,7 +160,8 @@ labels = {
 print("## Perfil de busca")
 print()
 print(f"- **Identidade:** `{manifest.get('identity', '')}`")
-print(f"- **Perfis executados:** {manifest.get('selected', '')}")
+print(f"- **Perfis selecionados no manifesto:** {manifest.get('selected', '')}")
+print("- Seleção no manifesto não significa que o braço curto ou o resgate tenham executado.")
 requested = manifest.get("requested") or "nenhum (padrão público)"
 print(f"- **Perfis pedidos no run:** {requested}")
 print()

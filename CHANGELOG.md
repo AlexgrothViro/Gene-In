@@ -17,6 +17,7 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 - O detalhe por candidato do laudo mostra `NA` na cobertura da query quando ela não foi medida (query sem linha em `fragment_evidence` ou sem bases cobertas registradas). Antes aparecia `0/NA` e `0.000`, um zero que não foi medido. Zero medido continua `0/<tamanho>` e `0.000`.
 - `scripts/legacy/ptv/fetch_fasta.sh` (alvo `make` da referência de demonstração) baixa para um temporário criado com `mktemp`, confere o FASTA e só então substitui o destino. Antes gravava direto em `data/ref/ptv_db.fa`, e um download interrompido deixava um FASTA parcial que a execução seguinte aceitava como pronto.
 - Evidence com banco composto e sem `--subject-labels` grava a falha como entrada inválida (`INPUT_INVALID`) e a causa no estado da execução. Antes gravava `UNKNOWN` e o comando `false`, o que o painel mostrava como falha técnica desconhecida.
+- Reconstruir um banco BLAST não apaga mais arquivos que compartilham o prefixo do banco nem as gerações anteriores. Antes, a promoção apagava todo arquivo `<prefixo>.*` fora do índice ativo, inclusive o FASTA de origem `<prefixo>.fa` ou uma tabela de rótulos guardada ao lado, e removia gerações que execuções antigas podiam referenciar. Correção portada do Desktop (`d031063`). As gerações antigas ficam em `.<nome>.generations/` até serem apagadas à mão (ver [Uso e bancos](docs/uso-e-bancos.md)).
 
 ### Preparação do banco e comparação no painel
 

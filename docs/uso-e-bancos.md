@@ -56,7 +56,7 @@ DB=meu_banco REF_FASTA=/dados/referencia.fa \
 
 Na linha do `make`, `DB_QUERY` também é repassado ao gerenciador. Uma consulta NCBI continua possível com `DB=custom DB_QUERY=...` quando não houver FASTA local. Se o arquivo em `REF_FASTA` não existir, o comando para e informa o caminho; ele não pede um perfil NCBI no lugar do arquivo.
 
-O prefixo lógico do exemplo histórico é `blastdb/ptv`, na pasta da fonte. Para usá-lo na CLI, informe seu caminho absoluto. A CLI não baixa banco automaticamente e exige o manifesto correspondente `<prefixo>.db-manifest.json`. Preserve a estrutura completa do banco e as gerações internas ao copiar; um arquivo `.nin` sozinho é insuficiente. Não crie um manifesto vazio para contornar a validação.
+O prefixo lógico do exemplo histórico é `blastdb/ptv`, na pasta da fonte. Para usá-lo na CLI, informe seu caminho absoluto. A CLI não baixa banco automaticamente e exige o manifesto correspondente `<prefixo>.db-manifest.json`. Preserve a estrutura completa do banco e as gerações internas ao copiar; um arquivo `.nin` sozinho é insuficiente. Reconstruir um banco cria uma geração nova em `.<nome>.generations/` e mantém as anteriores, porque execuções antigas podem apontar para elas; arquivos seus com o mesmo prefixo (por exemplo `<nome>.fa` ou uma tabela de rótulos) também são preservados. Para liberar espaço, apague manualmente as gerações antigas que nenhuma execução guardada usa. Não crie um manifesto vazio para contornar a validação.
 
 Mantenha as versões do banco usadas em análises anteriores. Uma consulta NCBI repetida em outra data pode produzir um conjunto diferente. Conserve também o FASTA original, a consulta, a data, os hashes e os termos de uso das referências.
 

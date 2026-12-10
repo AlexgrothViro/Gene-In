@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { elapsed, evidenceLabel, formatDate, jobLabel, normalizeStatus, runIdentity } from "../js/adapters.js";
+import { assemblerLabel, elapsed, evidenceLabel, formatDate, jobLabel, normalizeStatus, runIdentity } from "../js/adapters.js";
 import { createElement, replaceContent, setText } from "../js/dom.js";
 import { analysisDimensions, outcomePanel } from "../js/components.js";
 import { renderResults, renderTrack } from "../js/operational.js";
@@ -505,4 +505,45 @@ test("a completed batch shows each sample's conclusion and the batch files, not 
   }
   assert.ok(!requested.some(url => url.startsWith("/api/evidence/analytics")), requested.join(" | "));
   assert.ok(!requested.some(url => url.startsWith("/api/desktop/")), requested.join(" | "));
+});
+
+function trackEnvironment(t, job) {
+  const previous = { document: globalThis.document, location: globalThis.location, sessionStorage: globalThis.sessionStorage };
+  globalThis.document = fakeDocument();
+  globalThis.location = { hash: "" };
+  const stored = new Map();
+  globalThis.sessionStorage = { getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value) };
+  t.after(() => Object.assign(globalThis, previous));
+  activateJob(createStore({}), "job-qa", "Execução", null);
+  t.mock.method(globalThis, "fetch", async () => Response.json(job));
+  return createStore({ activeJob: loadActiveJob(), wizard: {} });
+}
+
+test("a cancelled analysis still shows its partial outputs (achado #22, paridade com o Desktop)", async (t) => {
+  const store = trackEnvironment(t, { action: "evidence_pipeline", status: "cancelled",
+    run: { run_dir: "results/runs/ficticio", paths: {} } });
+  const elements = (node) => [node, ...(node.children || []).flatMap(elements)];
+  const nodes = elements(await renderTrack(store, () => {}));
+  assert.ok(nodes.some(node => node.textContent?.startsWith("Saídas parciais")), "partial outputs after cancel");
+  assert.ok(nodes.some(node => node.textContent === "Revisar e reexecutar"));
+});
+
+test("an import is not offered a rerun of an analysis (achado #22, paridade com o Desktop)", async (t) => {
+  for (const status of ["failed", "cancelled"]) {
+    const store = trackEnvironment(t, { action: "import_sample", status, failure_message: "Arquivo recusado." });
+    const elements = (node) => [node, ...(node.children || []).flatMap(elements)];
+    const nodes = elements(await renderTrack(store, () => {}));
+    assert.ok(!nodes.some(node => node.textContent === "Revisar e reexecutar"), status);
+    globalThis.fetch.mock.restore();
+  }
+});
+
+test("the raw assembler value builder is shown as Gene-In Builder (achado #22, paridade com o Desktop)", () => {
+  assert.equal(assemblerLabel("builder"), "Gene-In Builder");
+  assert.equal(assemblerLabel("spades"), "SPAdes");
+  const operational = fs.readFileSync(path.join(MODULE_DIR, "operational.js"), "utf8");
+  assert.match(operational, /assemblerLabel\(wizard\.assembler\)/);
+  assert.match(operational, /assemblerLabel\(c\.assembler\)/);
+  assert.match(operational, /assemblerLabel\(p\.assembler\)/);
+  assert.doesNotMatch(operational, /: wizard\.assembler\]/);
 });

@@ -15,6 +15,7 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 - `--builder-dir` aceita também a candidata Builder `1.1.1`, que corrige leitura de `.GZ` maiúsculo, máscara e testes sem mudar os arquivos de saída.
 - Painel em paridade com o Desktop: a atualização automática de **Acompanhar** não volta ao topo nem pisca o carregamento a cada consulta; o resultado de um lote mostra a conclusão de cada amostra, o estado do controle e os arquivos do lote (laudo, controles, rastreabilidade), sem oferecer o explorador de amostra única; o estado técnico de um lote concluído não herda o estágio individual não usado; a proveniência no explorador mostra cada parâmetro efetivo (por exemplo `effective_parameters.pipeline.assembler`) em uma linha própria; o explorador ganha **Voltar aos resultados**. A evidência graduada por amostra do Desktop (`/api/desktop/graded`) não existe no Motor e não foi portada.
 - O detalhe por candidato do laudo mostra `NA` na cobertura da query quando ela não foi medida (query sem linha em `fragment_evidence` ou sem bases cobertas registradas). Antes aparecia `0/NA` e `0.000`, um zero que não foi medido. Zero medido continua `0/<tamanho>` e `0.000`.
+- `scripts/legacy/ptv/fetch_fasta.sh` (alvo `make` da referência de demonstração) baixa para um temporário criado com `mktemp`, confere o FASTA e só então substitui o destino. Antes gravava direto em `data/ref/ptv_db.fa`, e um download interrompido deixava um FASTA parcial que a execução seguinte aceitava como pronto.
 
 ### Preparação do banco e comparação no painel
 

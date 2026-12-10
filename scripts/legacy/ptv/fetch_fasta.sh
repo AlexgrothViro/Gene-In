@@ -54,10 +54,17 @@ EOF
 fi
 
 log_info "Baixando sequências de Teschovirus do NCBI (QUERY=${QUERY})..."
-esearch -db nucleotide -query "$QUERY" | efetch -format fasta > "$OUT_FASTA"
-
-if [[ ! -s "$OUT_FASTA" ]]; then
-  log_error "download falhou, $OUT_FASTA está vazio."
+# O download vai para um temporário ao lado do destino e só substitui o destino
+# depois de conferido: um download interrompido não pode virar a referência
+# (a próxima execução aceitaria um FASTA parcial como "já existe").
+staging="$(mktemp "${OUT_FASTA}.download.XXXXXX")"
+trap 'rm -f -- "$staging"' EXIT
+if ! fetch_ncbi_fasta "$staging" nucleotide "$QUERY"; then
+  log_error "Download da referência não concluído. Nenhum FASTA foi gravado em $OUT_FASTA."
 fi
+if ! python3 "$SCRIPTS_ROOT/lib/input_validation.py" fasta "$staging" >/dev/null; then
+  log_error "O FASTA baixado não passou na conferência. Nenhum FASTA foi gravado em $OUT_FASTA."
+fi
+mv -f -- "$staging" "$OUT_FASTA"
 
 log_info "FASTA salvo em $OUT_FASTA"

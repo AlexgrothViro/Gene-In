@@ -83,3 +83,24 @@ def test_roundtrip_semantic_and_byte_equality(tmp_path):
     assert sha256_file(result.graph_dir / "template_lineage.tsv") == sha256_file(
         run_dir / "template_lineage.tsv"
     )
+
+
+def test_graph_from_desktop_run_keeps_the_compressed_hsp_sidecar(tmp_path):
+    """Paridade com o Desktop: execução com hsp_evidence.tsv.gz não vira sidecar só com cabeçalho."""
+    import gzip
+
+    from tests.evidence_graph.mapper_fixtures import write_manifest, write_success
+
+    run_dir = materialize_run("complete_with_hsp", root=tmp_path)
+    plain = run_dir / "hsp_evidence.tsv"
+    original = plain.read_bytes()
+    with gzip.open(run_dir / "hsp_evidence.tsv.gz", "wb", compresslevel=1) as handle:
+        handle.write(original)
+    plain.unlink()
+    write_manifest(run_dir)
+    write_success(run_dir)
+    result = build(BuildRequest(run_dir=run_dir, output_root=tmp_path / "desktop", rule_catalog_path=CATALOG))
+    assert (result.graph_dir / "hsp_evidence.tsv").read_bytes() == original
+    report = json.loads((result.graph_dir / "build_report.json").read_text(encoding="utf-8")) \
+        if (result.graph_dir / "build_report.json").is_file() else {}
+    assert "sidecar histórico ausente: hsp_evidence.tsv" not in json.dumps(report, ensure_ascii=False)

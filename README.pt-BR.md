@@ -15,6 +15,6 @@ Motor de linha de comando e painel web local para Linux `x86_64` e Ubuntu no WSL
 
 `genein --version` informa a versão do software `2.1.0`. `SOURCE_COMMIT`, gravado por `scripts/ops/build_release.py` no pacote, informa o commit da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
 
-O Motor `2.1.0` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2` e `1.1.0` via `--builder-dir`.
+O Motor `2.1.0` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e da candidata `1.1.1` via `--builder-dir`.
 
 [Estado da validação](docs/validacao.md) · [Licença](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md) · [Citação](docs/citacao.md) · [CITATION.cff](CITATION.cff)

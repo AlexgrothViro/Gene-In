@@ -122,6 +122,9 @@ def _make_builder_dir(
         )
 
     if write_resumo:
+        # O Builder sempre grava a contagem de pares não montados (como em todas as versões aceitas).
+        if declared_pairs is None:
+            declared_pairs = len(unmapped_r1 or [])
         resumo = {"versao": version, "status": status}
         if filter_stages is not None:
             resumo.setdefault("leituras", {})["filtro"] = filter_stages
@@ -885,3 +888,65 @@ def test_builder_1_1_0_accepted(tmp_path):
         unmapped_r1=[], unmapped_r2=[],
     )
     assert importer.inspect_builder_dir(directory).version == "1.1.0"
+
+
+def test_builder_1_1_1_accepted(tmp_path):
+    # 1.1.1 (candidata de 10/12/2026) corrige leitura de .GZ maiúsculo, máscara e testes; as saídas são as da 1.1.0.
+    directory = _make_builder_dir(
+        tmp_path / "builder111", version="1.1.1", status="ok",
+        contigs=[("contig_1", "ACGT" * 60)], fragments=[("contig_1", "ACGT" * 60)],
+        unmapped_r1=[], unmapped_r2=[],
+    )
+    assert importer.inspect_builder_dir(directory).version == "1.1.1"
+
+
+def _stage_cli(bdir: Path, out_dir: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(IMPORTER_PATH), "stage", "--builder-dir", str(bdir), "--sample", "S_RESUMO",
+         "--contigs-out", str(out_dir / "contigs.fa"), "--short-out", str(out_dir / "shorts.fa"),
+         "--receipt-out", str(out_dir / "receipt.json")],
+        capture_output=True, text=True, check=False,
+    )
+
+
+@pytest.mark.parametrize("version", importer.ACCEPTED_BUILDER_VERSIONS)
+def test_builder_without_resumo_is_refused(tmp_path, version):
+    # Achado #19 (parecer de 10/12/2026): toda versão aceita grava resumo.json ao concluir; sem ele, as
+    # contagens declaradas pelo Builder não são conferidas e a importação não pode seguir.
+    bdir = _make_builder_dir(
+        tmp_path / "builder", version=version, status="ok", write_resumo=False,
+        contigs=[("contig_1", "ACGT" * 60)], fragments=[("contig_1", "ACGT" * 60)],
+        unmapped_r1=[], unmapped_r2=[],
+    )
+    out_dir = tmp_path / "staged_should_not_exist"
+    result = _stage_cli(bdir, out_dir)
+    assert result.returncode == 2
+    assert "resumo.json ausente" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not out_dir.exists()
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ('{"versao": "1.1.0", "status": "ok", ', "JSON malformado"),
+        ("[]", "objeto JSON"),
+        ('{"status": "ok", "leituras": {"pares_nao_montados": 0}}', "versao"),
+        ('{"versao": "1.1.0", "leituras": {"pares_nao_montados": 0}}', "status"),
+        ('{"versao": "1.1.0", "status": "ok"}', "pares_nao_montados"),
+        ('{"versao": "1.1.0", "status": "ok", "leituras": {"pares_nao_montados": "0"}}', "pares_nao_montados"),
+    ],
+)
+def test_builder_with_corrupted_resumo_is_refused(tmp_path, content, message):
+    bdir = _make_builder_dir(
+        tmp_path / "builder", version="1.1.0", status="ok",
+        contigs=[("contig_1", "ACGT" * 60)], fragments=[("contig_1", "ACGT" * 60)],
+        unmapped_r1=[], unmapped_r2=[],
+    )
+    (bdir / "resumo.json").write_text(content, encoding="utf-8")
+    out_dir = tmp_path / "staged_should_not_exist"
+    result = _stage_cli(bdir, out_dir)
+    assert result.returncode == 2
+    assert "resumo.json" in result.stderr and message in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not out_dir.exists()

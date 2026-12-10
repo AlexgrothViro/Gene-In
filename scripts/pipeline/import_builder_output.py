@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from input_validation import StreamDigest, iter_fasta, validate_fastq  # noqa: E402
 
 SCHEMA_VERSION = "1.0"
-ACCEPTED_BUILDER_VERSIONS = ("1.0.0", "1.0.1", "1.0.2", "1.1.0")
+ACCEPTED_BUILDER_VERSIONS = ("1.0.0", "1.0.1", "1.0.2", "1.1.0", "1.1.1")
 VALID_BUILDER_STATUSES = ("ok", "so_fragmentos", "sem_registros")
 
 CONTIG_MIN_LEN = 200
@@ -211,24 +211,43 @@ def read_builder_metadata(builder_dir: Path) -> tuple[Path, dict, dict | None]:
             f"valores aceitos: {', '.join(VALID_BUILDER_STATUSES)}."
         )
 
-    resumo: dict | None = None
+    # Every accepted Builder version writes resumo.json when it finishes, with the
+    # version, the status and the unassembled pair count. Without it the counts
+    # declared by the Builder cannot be checked, so the import stops here.
     resumo_path = resolved_dir / "resumo.json"
-    if resumo_path.exists():
-        if not resumo_path.resolve().is_relative_to(resolved_dir) or not resumo_path.is_file():
-            raise BuilderImportError(f"resumo.json inválido em {resumo_path}.")
-        resumo = _read_json_dict(resumo_path, "resumo.json")
-        resumo_status = resumo.get("status")
-        if resumo_status is not None and resumo_status != status:
+    if not resumo_path.exists():
+        raise BuilderImportError(
+            f"resumo.json ausente em {resolved_dir}. O Gene-In Builder grava esse arquivo ao concluir; "
+            "sem ele, as contagens da execução não podem ser conferidas. "
+            "Execute o Gene-In Builder novamente ou aponte para a pasta de saída completa."
+        )
+    if not resumo_path.resolve().is_relative_to(resolved_dir) or not resumo_path.is_file():
+        raise BuilderImportError(f"resumo.json inválido em {resumo_path}.")
+    resumo = _read_json_dict(resumo_path, "resumo.json")
+    for key in ("versao", "status"):
+        if key not in resumo:
             raise BuilderImportError(
-                f"Inconsistência entre manifesto_execucao.json (status={status!r}) "
-                f"e resumo.json (status={resumo_status!r}) em {resolved_dir}."
+                f"resumo.json incompleto em {resolved_dir}: falta o campo {key!r}. "
+                "O arquivo pode ter sido editado ou corrompido; execute o Gene-In Builder novamente."
             )
-        resumo_version = resumo.get("versao")
-        if resumo_version is not None and resumo_version != version:
-            raise BuilderImportError(
-                f"Inconsistência de versão entre manifesto_execucao.json ({version!r}) "
-                f"e resumo.json ({resumo_version!r}) em {resolved_dir}."
-            )
+    resumo_status = resumo.get("status")
+    if resumo_status != status:
+        raise BuilderImportError(
+            f"Inconsistência entre manifesto_execucao.json (status={status!r}) "
+            f"e resumo.json (status={resumo_status!r}) em {resolved_dir}."
+        )
+    resumo_version = resumo.get("versao")
+    if resumo_version != version:
+        raise BuilderImportError(
+            f"Inconsistência de versão entre manifesto_execucao.json ({version!r}) "
+            f"e resumo.json ({resumo_version!r}) em {resolved_dir}."
+        )
+    readings = resumo.get("leituras")
+    if not isinstance(readings, dict) or type(readings.get("pares_nao_montados")) is not int:
+        raise BuilderImportError(
+            f"resumo.json incompleto em {resolved_dir}: 'leituras.pares_nao_montados' ausente ou não inteiro. "
+            "O arquivo pode ter sido editado ou corrompido; execute o Gene-In Builder novamente."
+        )
 
     required = set(EXPECTED_PRODUCTS[2:])
     if status in {"ok", "so_fragmentos"}:

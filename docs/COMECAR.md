@@ -42,4 +42,4 @@ Para verificar a abertura do painel, execute `bash run_linux.sh` e use o endere�
 - **A instalação para por falta de ferramentas.** Consulte os pré-requisitos em [Instalação e reprodução](installation-reproducibility.md) e repita a instalação.
 - **A pasta-fonte foi movida.** Restaure o caminho original ou reinstale a partir da nova localização.
 - **O painel recusa o acesso.** Use o endereço completo com o identificador de sessão exibido no terminal atual. Veja [Portas do painel](dashboard-portas.md).
-- **Versões aceitas do Builder.** O `--builder-dir` do Motor `2.1.0` aceita `1.0.0`, `1.0.1`, `1.0.2` e `1.1.0`.
+- **Versões aceitas do Builder.** O `--builder-dir` do Motor `2.1.0` aceita `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e a candidata `1.1.1`. Aponte para a pasta de saída completa do Builder: sem `resumo.json`, a importação para com uma mensagem.

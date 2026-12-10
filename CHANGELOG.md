@@ -2,7 +2,7 @@
 
 ## 2.1.0 — candidata ainda não publicada
 
-O pacote oficial e a verificação de instalação da entrega final estão pendentes. O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2` e `1.1.0`.
+O pacote oficial e a verificação de instalação da entrega final estão pendentes. O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e da candidata `1.1.1`.
 
 `genein --version` informa a versão e o commit da fonte em execução, inclusive quando o ambiente Python foi preparado com outra cópia do Motor.
 
@@ -11,6 +11,8 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 - O laudo `evidence_report.md` das execuções do Motor mostra o montador e o banco competitivo (decoy). Antes, `provenance.json` só tinha o registro plano `parameters` e o laudo dizia **Não registrado** nos dois campos. Agora o perfil de busca (`search_profile.json`) congela `effective_parameters` e `write_provenance.py` grava `effective_parameters.pipeline` (montador e `evidence.composite_db`) e `effective_parameters.evidence`, no mesmo formato do Desktop. `parameters` continua no arquivo, e proveniências antigas seguem legíveis (aparecem como **Não registrado**). Uma execução do Evidence chamada sem perfil de busca continua como **Não registrado**.
 - Lote iniciado pelo painel com caminhos relativos ao projeto (`data/raw/...`) não falha mais com `manifest input does not exist`. Para cada execução, o painel grava em `results/evidence/input_manifests/<run_id>.tsv` uma cópia do manifesto conferida e com caminhos absolutos; o manifesto importado não muda (correção portada do Desktop).
 - Importar um manifesto de lote inválido responde HTTP 400 com os erros por linha (`Linha 2: ...`). Antes respondia 200, e a interface adicionava a opção `undefined` e avisava "Manifesto importado: undefined". A interface também recusa uma resposta sem `manifest_id` e explica que os caminhos são relativos à pasta do Gene-In (`data/raw/...`). O botão passa a se chamar **Conferir e importar manifesto**, como no Desktop.
+- `--builder-dir` exige `resumo.json` com `versao`, `status` e `leituras.pares_nao_montados`, que toda versão aceita do Builder grava ao concluir. Antes, sem `resumo.json`, a importação seguia (código 0) e pulava a conferência das contagens; agora para com código 2 e uma mensagem que pede a pasta de saída completa. Uma saída real do Builder 1.1.0 (`exemplos/pcv2_pequeno`) continua aceita.
+- `--builder-dir` aceita também a candidata Builder `1.1.1`, que corrige leitura de `.GZ` maiúsculo, máscara e testes sem mudar os arquivos de saída.
 
 ### Preparação do banco e comparação no painel
 

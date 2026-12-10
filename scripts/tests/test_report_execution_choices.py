@@ -45,6 +45,27 @@ class ExecutionChoicesTests(unittest.TestCase):
                 self.assertEqual(rows(data), [f"| Montador selecionado | {expected[0]} |",
                                               f"| Banco competitivo (decoy) na execução | {expected[1]} |"])
 
+    def test_builder_is_named_in_the_report_but_recorded_raw(self):
+        # Achado #22 (paridade com o Desktop): the report shows the readable name; the JSON keeps ASSEMBLER=builder.
+        data = with_provenance({"assembler": "builder", "evidence": {"composite_db": ""}})
+        self.assertEqual(execution_choices(data)[0], "Gene-In Builder")
+        self.assertEqual(rows(data)[0], "| Montador selecionado | Gene-In Builder |")
+        self.assertEqual(data["provenance"]["effective_parameters"]["pipeline"]["assembler"], "builder")
+
+    def test_imported_assembly_is_not_reported_as_the_configured_assembler(self):
+        # --builder-dir and --contigs keep the default ASSEMBLER (velvet) in the configuration,
+        # but no assembler of the pipeline ran: the report says where the sequences came from.
+        cases = (
+            ({"assembler": "velvet", "input_mode": "BUILDER"}, "Gene-In Builder (saída importada)"),
+            ({"assembler": "velvet", "input_mode": "CONTIGS"}, "Nenhum (contigs fornecidos)"),
+            ({"assembler": "velvet", "input_mode": "READS"}, "velvet"),
+        )
+        for pipeline, expected in cases:
+            with self.subTest(mode=pipeline["input_mode"]):
+                data = with_provenance(pipeline)
+                self.assertEqual(execution_choices(data)[0], expected)
+                self.assertEqual(rows(data)[0], f"| Montador selecionado | {expected} |")
+
     def test_records_without_provenance_say_so(self):
         data = json.loads(FIXTURE.read_text(encoding="utf-8"))
         self.assertEqual(execution_choices(data), ("Não registrado", "Não registrado"))

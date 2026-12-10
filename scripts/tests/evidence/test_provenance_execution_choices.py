@@ -38,7 +38,7 @@ def run(args, **kwargs):
     return result
 
 
-def search_profile(tmp: Path, *incoming: str) -> Path:
+def search_profile(tmp: Path, *incoming: str, cli: tuple[str, ...] = ()) -> Path:
     """Resolve the run configuration and freeze it as the pipeline does."""
     config = tmp / "resolved_config.json"
     args = [
@@ -49,6 +49,8 @@ def search_profile(tmp: Path, *incoming: str) -> Path:
     ]
     for item in incoming:
         args += ["--incoming", item]
+    for item in cli:
+        args += ["--cli", item]
     run(args)
     manifest = tmp / "amostra1_search_profile.json"
     run([sys.executable, str(PIPELINE / "search_profile_manifest.py"), "--config", str(config),
@@ -97,6 +99,15 @@ class ProvenanceRecordsExecutionChoices(unittest.TestCase):
         manifest = search_profile(self.tmp, "ASSEMBLER=velvet")
         provenance = write_provenance(self.tmp, manifest)
         self.assertEqual(execution_choices({"provenance": provenance}), ("velvet", "Sem banco configurado"))
+
+    def test_builder_dir_run_records_the_input_mode(self):
+        # resolve_config keeps ASSEMBLER=velvet with --builder-dir; the input mode reaches the report.
+        # sample_steps.sh passes --builder-dir as --cli BUILDER_DIR=...
+        manifest = search_profile(self.tmp, cli=(f"BUILDER_DIR={self.tmp / 'saida_builder'}",))
+        provenance = write_provenance(self.tmp, manifest)
+        pipeline = provenance["effective_parameters"]["pipeline"]
+        self.assertEqual((pipeline["assembler"], pipeline["input_mode"]), ("velvet", "BUILDER"))
+        self.assertEqual(execution_choices({"provenance": provenance})[0], "Gene-In Builder (saída importada)")
 
     def test_standalone_evidence_without_search_profile_stays_not_recorded(self):
         provenance = write_provenance(self.tmp, None)

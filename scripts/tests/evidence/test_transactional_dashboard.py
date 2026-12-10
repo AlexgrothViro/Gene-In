@@ -54,6 +54,18 @@ class ManifestServiceTests(unittest.TestCase):
         self.assertTrue((self.root / "data/manifests/manifest-a.tsv").is_file())
         self.assertTrue((self.root / "data/manifests/manifest-a.json").is_file())
 
+    def test_dashboard_manifest_paths_are_accepted_by_real_cli_validator(self):
+        self.service.save_manifest([self.row], "manifest-a")
+        original = self.service.manifest_export("manifest-a")
+        before = original.read_bytes()
+        execution = self.service.manifest_export("manifest-a", run_id="run-path-test")
+        normalized = self.root / "normalized.tsv"
+        subprocess.run([sys.executable, str(ROOT / "scripts/evidence/validate_manifest.py"),
+                        "--manifest", str(execution), "--out", str(normalized)], check=True)
+        self.assertIn(str(self.root / "data/raw/a_R1.fastq"), normalized.read_text())
+        self.assertEqual(original.read_bytes(), before)
+        self.assertEqual(self.service.manifest_export("manifest-a", run_id="run-path-test"), execution)
+
     def test_duplicate_sample_and_path_are_rejected(self):
         duplicate = dict(self.row)
         result = self.service.validate_manifest([self.row, duplicate])

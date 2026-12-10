@@ -236,7 +236,7 @@ class DashboardSecurityTests(unittest.TestCase):
             dashboard.EVIDENCE_SERVICE,
             "manifest_export",
             return_value=ROOT / "manifest.tsv",
-        ), patch.object(
+        ) as export_manifest, patch.object(
             dashboard,
             "validate_host_index",
             return_value={"valid": True, "message": "fixture"},
@@ -253,6 +253,7 @@ class DashboardSecurityTests(unittest.TestCase):
                     "host_index_prefix": "ref/host/bos_taurus_bt2",
                 },
             )
+        export_manifest.assert_called_once_with("batch-safe", run_id=None)
         self.assertIn("scripts/evidence/run_batch.sh", command)
         self.assertEqual(environment["DB"], "ptv")
         self.assertEqual(environment["HOST_FILTER_ENABLED"], "true")
@@ -291,7 +292,7 @@ class DashboardSecurityTests(unittest.TestCase):
             dashboard.EVIDENCE_SERVICE,
             "manifest_export",
             return_value=ROOT / "manifest.tsv",
-        ):
+        ) as export_batch_manifest:
             batch_command, _ = dashboard.build_command(
                 "evidence_batch",
                 {
@@ -309,6 +310,8 @@ class DashboardSecurityTests(unittest.TestCase):
                 "--profiles", "config/evidence_profiles.json",
             ],
         )
+        # Lote do painel: o manifesto da execução tem caminhos absolutos (achado 3).
+        export_batch_manifest.assert_called_once_with("batch-safe", run_id="batch-run-0001")
 
     def test_dashboard_contract_has_no_silent_host_or_scientific_authority_label(self):
         html = (ROOT / "dashboard/index.html").read_text(encoding="utf-8")

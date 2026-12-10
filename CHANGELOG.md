@@ -9,6 +9,7 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 ### Correções do parecer do painel crítico de 10/12/2026
 
 - O laudo `evidence_report.md` das execuções do Motor mostra o montador e o banco competitivo (decoy). Antes, `provenance.json` só tinha o registro plano `parameters` e o laudo dizia **Não registrado** nos dois campos. Agora o perfil de busca (`search_profile.json`) congela `effective_parameters` e `write_provenance.py` grava `effective_parameters.pipeline` (montador e `evidence.composite_db`) e `effective_parameters.evidence`, no mesmo formato do Desktop. `parameters` continua no arquivo, e proveniências antigas seguem legíveis (aparecem como **Não registrado**). Uma execução do Evidence chamada sem perfil de busca continua como **Não registrado**.
+- Lote iniciado pelo painel com caminhos relativos ao projeto (`data/raw/...`) não falha mais com `manifest input does not exist`. Para cada execução, o painel grava em `results/evidence/input_manifests/<run_id>.tsv` uma cópia do manifesto conferida e com caminhos absolutos; o manifesto importado não muda (correção portada do Desktop).
 
 ### Preparação do banco e comparação no painel
 

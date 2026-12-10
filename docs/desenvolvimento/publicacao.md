@@ -11,7 +11,7 @@ Arquivar no Zenodo a versão 2.1.0 do motor, com o código identificado por um c
 | Fonte do Motor 2.1.0 | `AlexgrothViro/Gene-In`, **privado**. Histórico novo a partir do commit sem pais `e6a9b1c` (02/12/2026), árvore `fa360ba6ee84c969a9092492d35357fd7467df33`. |
 | PR #1 | `revisao/motor-2.1.0-preparo-banco` → `main`, **aberto**, cabeça `e2c7143` (aceita o Builder 1.1.0). As correções do parecer do painel de 10/12/2026 estão na branch local `madrugada/motor-2.1.0-20261210`, ainda sem push. |
 | Cópia pública | `AlexgrothViro/GENE-IN-2.0.0`, **público**, `main` em `c4da44a796dd8da983497a41910dbda1d8698bce` (merge do PR #22). Mesmo código da 2.1.0 de `e6a9b1c`, com quatro arquivos de documentação diferentes. Não recebeu o PR #1 nem as correções de 10/12. Também guarda o trabalho da 2.2.0 (PR #23, textos; PR #24, decoy), que não está no `Gene-In`. |
-| Builder | `AlexgrothViro/genein-builder`, **privado**. Versão aceita: `1.1.0` (tag `genein-builder-1.1.0`, `0479899`). Candidata `1.1.1` em preparação; o Motor já a aceita em `--builder-dir`. |
+| Builder | `AlexgrothViro/genein-builder`, **privado**. Versão aceita: `1.1.0` (tag `genein-builder-1.1.0`, `0479899`). Candidata `1.1.1` no commit `c7a3121` da branch local `madrugada/correcoes-1.1.1-20261210` (sem tag nem push; a tag `genein-builder-1.1.1` é decisão do autor); o Motor já a aceita em `--builder-dir`. |
 | Desktop 0.2.0 | `desktop/BASE.json` do PR #20 aponta para `c4da44a` do `GENE-IN-2.0.0`. |
 | Endereço citado | `README.md`, `CITATION.cff` e `RELEASE.json` (`repository`) apontam para `AlexgrothViro/Gene-In`. |
 
@@ -53,6 +53,6 @@ Em qualquer opção, o `genein-builder` (privado) precisa ficar público, ou ter
 
 ## Entregas posteriores
 
-- **Builder.** O Motor aceita `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e a candidata `1.1.1`. A versão em uso no Desktop é a `1.1.0` (tag `genein-builder-1.1.0`, `0479899`). Os marcos internos 1.0.0 (`5b507f6`), 1.0.1 (`cbcfb0a`) e 1.0.2 (`d1c61b8`) identificam conteúdos distintos; preservar essa distinção ao documentar versões anteriores. Segundo o relatório de projetos de 09/12/2026, a tag `genein-builder-1.0.0` ainda não existe no GitHub.
+- **Builder.** O Motor aceita `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e a candidata `1.1.1`. A versão embutida no Desktop é a `1.1.0` (tag `genein-builder-1.1.0`, `0479899`) na `b4baf1c` do PR #20; a branch da madrugada do Desktop embute a candidata `1.1.1` (`c7a3121`). Os marcos internos 1.0.0 (`5b507f6`), 1.0.1 (`cbcfb0a`) e 1.0.2 (`d1c61b8`) identificam conteúdos distintos; preservar essa distinção ao documentar versões anteriores. Segundo o relatório de projetos de 09/12/2026, a tag `genein-builder-1.0.0` ainda não existe no GitHub.
 - **Desktop 0.2.0.** Guardar o instalador e os hashes do build manual, executar as duas seções de aceite Windows e documentar a decisão sobre Authenticode antes de liberar o aplicativo. Preparar uma origem pública com histórico limpo.
 - **Ambiente.** A revisão do lock conda e a atualização das dependências sinalizadas têm impacto na reprodutibilidade e na preparação do Desktop. Revisar os avisos e os hashes na manutenção seguinte. Registrar separadamente qualquer problema que altere a decisão sobre a 2.1.0.

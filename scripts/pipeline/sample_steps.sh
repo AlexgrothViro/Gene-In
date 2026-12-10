@@ -83,7 +83,7 @@ export SAMPLE_NAME
 export PIPELINE_ETAPA="QC_PREFLIGHT"
 ASSEMBLER_LABEL="$ASSEMBLER"
 if [[ "$INPUT_MODE" == "BUILDER" ]]; then
-  ASSEMBLER_LABEL="builder (saída importada)"
+  ASSEMBLER_LABEL="Gene-In Builder (saída importada)"
 elif [[ "$ASSEMBLER" == "consensus" ]]; then
   ASSEMBLER_LABEL="MULTI — SPAdes, metaSPAdes e Velvet"
 fi
@@ -492,7 +492,8 @@ elif [[ "$INPUT_MODE" == "BUILDER" ]]; then
   ASSEMBLY_CONTIGS="$BUILDER_CONTIGS"
   # shellcheck disable=SC1090
   source "$METADATA_FILE"
-  ASSEMBLER_LABEL="${ASSEMBLER_USED:-builder}"
+  # ASSEMBLER_USED fica cru no metadado (builder:<versão>); o log mostra o nome legível.
+  ASSEMBLER_LABEL="Gene-In Builder ${ASSEMBLER_USED#builder:} (saída importada)"
   SF_COLLECT_FASTA="$BUILDER_SHORT_FASTA"
   BUILDER_UNMAPPED_INPUTS=(--unassembled-fastq "${BUILDER_DIR}/nao_montadas_R1.fq.gz" --unassembled-fastq "${BUILDER_DIR}/nao_montadas_R2.fq.gz"
     --unassembled-max-reads "${UNASSEMBLED_MAX_READS:-250000}")

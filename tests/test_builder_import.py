@@ -587,6 +587,11 @@ def test_end_to_end_builder_ok_and_sem_registros(tmp_path):
     ):
         assert expected in meta_text
 
+    # Log shown in the dashboard: readable name, never the raw value builder (paridade com o Desktop).
+    pipeline_log = (out_ok / "logs/S_OK_pipeline.log").read_text(encoding="utf-8")
+    assert "Montador: Gene-In Builder 1.0.0 (saída importada)" in pipeline_log
+    assert "Montador: builder" not in pipeline_log
+
     import_receipt = json.loads((out_ok / "results/reports/S_OK_builder_import.json").read_text(encoding="utf-8"))
     assert import_receipt["builder_status"] == "ok"
     assert import_receipt["fragmentos_restritos"]["rotulo"] == "ESPECIFICIDADE_NAO_VALIDADA"

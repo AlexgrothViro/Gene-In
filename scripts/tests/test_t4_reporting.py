@@ -50,6 +50,36 @@ class T4ReportingTests(unittest.TestCase):
             self.assertIn('| 95 | 20 | 20/50 | 0.400 | AMBIGUOUS | NOT_EVALUATED | NOT_EVALUATED | NOT_EVALUATED |',report)
             self.assertIn('`LOW_BITSCORE`: 1',report)
 
+    def test_unmeasured_query_coverage_is_na_not_a_false_zero(self):
+        # Achado #22 (parecer de 10/12/2026), como no Desktop: sem linha em fragment_evidence para a query do
+        # melhor HSP, ou sem query_covered_bp, a cobertura não foi medida e não pode sair como 0/NA e 0.000.
+        sys.path.insert(0,str(ROOT/'scripts/evidence'))
+        from report_details import render_details
+        with tempfile.TemporaryDirectory() as temp:
+            base=Path(temp)
+            def table(name,fields,rows):
+                with (base/name).open('w',encoding='utf-8',newline='') as handle:
+                    writer=csv.DictWriter(handle,fieldnames=fields,delimiter='\t',lineterminator='\n'); writer.writeheader(); writer.writerows(rows)
+            table('fragment_evidence.tsv',['qseqid','sseqid','task','query_covered_bp','qlen','sequence_sha256','assembly_method'],[
+                dict(qseqid='q2',sseqid='refB',task='blastn',query_covered_bp='',qlen=40,sequence_sha256='def',assembly_method='spades'),
+                dict(qseqid='q3',sseqid='refC',task='blastn',query_covered_bp=0,qlen=30,sequence_sha256='ghi',assembly_method='spades')])
+            table('locus_evidence.tsv',['locus_id','task'],[dict(locus_id='L1',task='blastn'),dict(locus_id='L2',task='blastn'),dict(locus_id='L3',task='blastn')])
+            table('hsp_evidence.tsv',['locus_id','qseqid','eligible','rejection_reason','bitscore','identity_pct','alignment_length'],[
+                dict(locus_id='L1',qseqid='q1',eligible='true',rejection_reason='',bitscore=50,identity_pct=95,alignment_length=20),
+                dict(locus_id='L2',qseqid='q2',eligible='true',rejection_reason='',bitscore=40,identity_pct=91,alignment_length=18),
+                dict(locus_id='L3',qseqid='q3',eligible='true',rejection_reason='',bitscore=30,identity_pct=88,alignment_length=15)])
+            table('read_support.tsv',['support_status'],[])
+            table('coverage.tsv',['breadth_1x'],[])
+            states={'support':{'status':'NOT_EVALUATED'},'coverage':{'status':'NOT_EVALUATED'},'assembly_support':{'status':'NOT_EVALUATED'}}
+            candidates=[dict(locus_id=locus,query_ids=[query],reference_id=reference,candidate_class='LOCUS_CANDIDATE',specificity_status='TARGET_SPECIFIC',**states)
+                        for locus,query,reference in (('L1','q1','refA'),('L2','q2','refB'),('L3','q3','refC'))]
+            report=render_details(base,dict(candidates=candidates))
+            self.assertIn('| `L1` | `q1` | `refA` | LOCUS_CANDIDATE | 95 | 20 | NA | NA | TARGET_SPECIFIC |',report)
+            self.assertIn('| `L2` | `q2` | `refB` | LOCUS_CANDIDATE | 91 | 18 | NA | NA | TARGET_SPECIFIC |',report)
+            # Zero medido continua zero.
+            self.assertIn('| `L3` | `q3` | `refC` | LOCUS_CANDIDATE | 88 | 15 | 0/30 | 0.000 | TARGET_SPECIFIC |',report)
+            self.assertNotIn('0/NA',report)
+
     def test_classic_report_separates_hsps_contigs_accessions_and_assembler(self):
         with tempfile.TemporaryDirectory() as temp:
             base=Path(temp); assembly=base/'data/assemblies/T4CHECK_assembly'; assembly.mkdir(parents=True)

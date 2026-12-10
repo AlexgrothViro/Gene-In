@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import platform
 import shutil
 import subprocess
@@ -76,6 +77,7 @@ def main() -> None:
         key, value = item.split("=", 1)
         values[key] = value
     artifacts = {}
+    search_profile = {}
     for item in args.artifact:
         if "=" not in item:
             parser.error("--artifact must use KEY=PATH")
@@ -90,11 +92,25 @@ def main() -> None:
         artifacts[key] = {
             "path": recorded_path, "size": path.stat().st_size, "sha256": sha256_file(path),
         }
+        if key == "search_profile_manifest":
+            try:
+                search_profile = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                parser.error(f"search profile manifest is unreadable: {exc}")
+            if not isinstance(search_profile, dict):
+                parser.error("search profile manifest must be an object")
+    pipeline = search_profile.get("effective_parameters", {})
+    if not isinstance(pipeline, dict):
+        parser.error("search profile effective_parameters must be an object")
     write_json_atomic(output_path, {
         "schema_version": "2.0", "pipeline_version": "2.0.0-alpha.2",
         **distribution_identity(),
         "platform": platform.platform(), "config_path": str(Path(args.config).resolve()),
-        "config_sha256": sha256_file(args.config), "parameters": values, "artifacts": artifacts,
+        "config_sha256": sha256_file(args.config), "parameters": values,
+        # Same layout as the Desktop: pipeline choices (assembler, composite_db)
+        # come from the frozen search profile; ``parameters`` stays for older readers.
+        "effective_parameters": {"pipeline": pipeline, "evidence": values},
+        "artifacts": artifacts,
         "tools": {name: tool_record(name) for name in (
             "python3", "fastp", "blastn", "makeblastdb", "bowtie2", "bowtie2-inspect", "samtools", "spades.py",
             "metaspades.py", "umi_tools", "mafft", "iqtree2", "iqtree",

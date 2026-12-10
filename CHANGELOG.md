@@ -6,6 +6,10 @@ O pacote oficial e a verificação de instalação da entrega final estão pende
 
 `genein --version` informa a versão e o commit da fonte em execução, inclusive quando o ambiente Python foi preparado com outra cópia do Motor.
 
+### Correções do parecer do painel crítico de 10/12/2026
+
+- O laudo `evidence_report.md` das execuções do Motor mostra o montador e o banco competitivo (decoy). Antes, `provenance.json` só tinha o registro plano `parameters` e o laudo dizia **Não registrado** nos dois campos. Agora o perfil de busca (`search_profile.json`) congela `effective_parameters` e `write_provenance.py` grava `effective_parameters.pipeline` (montador e `evidence.composite_db`) e `effective_parameters.evidence`, no mesmo formato do Desktop. `parameters` continua no arquivo, e proveniências antigas seguem legíveis (aparecem como **Não registrado**). Uma execução do Evidence chamada sem perfil de busca continua como **Não registrado**.
+
 ### Preparação do banco e comparação no painel
 
 - O painel diferencia uma consulta sem registros, acima do limite, com contagem indisponível ou com transferência inválida. Em caso de falha, **Voltar à seleção do banco** recupera o formulário sem alterar a amostra selecionada.

@@ -63,6 +63,27 @@ def _database_identity(config: dict, database_manifest: str) -> dict:
     return identity
 
 
+def _effective_parameters(config: dict) -> dict:
+    """Pipeline choices that the Evidence report shows (same keys as the Desktop)."""
+    keys = (
+        "analysis_profile", "analysis_strategy", "assembler", "threads", "velvet_k",
+        "spades_params", "advanced_kmers", "blast_task", "blast_word_size", "blast_evalue",
+        "qc_min_len", "qc_min_qual", "qc_adapter_r1", "qc_adapter_r2",
+        "host_filter_enabled", "host_name", "host_accession", "host_index_prefix",
+        "short_fragment", "search_profile",
+    )
+    result = {key: config[key] for key in keys if key in config}
+    evidence = config.get("evidence", {})
+    if isinstance(evidence, dict):
+        result["evidence"] = {
+            key: evidence[key] for key in (
+                "v2", "library_mode", "umi_mode", "role", "expected_target",
+                "composite_db",
+            ) if key in evidence
+        }
+    return result
+
+
 def build_manifest(
     *,
     config: dict,
@@ -82,6 +103,7 @@ def build_manifest(
     return {
         "schema_version": SCHEMA_VERSION,
         "sample": sample,
+        "effective_parameters": _effective_parameters(config),
         "identity": profile.get("identity", ""),
         "requested": profile.get("requested", ""),
         "selected": profile.get("selected", ""),

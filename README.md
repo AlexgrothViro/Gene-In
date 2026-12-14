@@ -36,7 +36,7 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 ## Limitações
 
 - **Identidade.** `genein --version` e `RELEASE.json` identificam o software `2.1.0`. `SOURCE_COMMIT`, gravado no pacote por `scripts/ops/build_release.py`, registra o SHA da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
-- **Integração.** `--builder-dir` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e `1.1.1`. A pasta precisa ter `manifesto_execucao.json` e `resumo.json`, que o Builder grava ao concluir.
+- **Integração.** `--builder-dir` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0`, `1.1.1` e `1.1.2`. A pasta precisa ter `manifesto_execucao.json` e `resumo.json`, que o Builder grava ao concluir.
 - **Validação.** Contratos, interface e regressões sintéticas são verificações de software. O portão histórico `G0.8` continua reprovado. A recuperação de 20–100 pb, a sensibilidade, a especificidade e a taxa de falsos candidatos em amostras reais seguem sem estimativa para esta versão. A triagem apoia revisão humana em pesquisa. Consulte o [estado da validação](docs/validacao.md).
 - **Bancos.** O pacote não traz bancos de referência. Prepare o banco antes da primeira análise, pelo painel ou pela linha de comando. Consulte [Uso e bancos](docs/uso-e-bancos.md).
 

@@ -51,6 +51,18 @@ class ReportAssemblyMetadataTest(unittest.TestCase):
             report = _render(tmp, [])
             self.assertIn("- Montador utilizado: spades", report)
 
+    def test_builder_import_is_named_with_its_version(self):
+        """O laudo nomeia o Builder como o log, em vez do rótulo cru `builder:<versão>`."""
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            (tmp / "externo").mkdir(parents=True, exist_ok=True)
+            (tmp / "externo" / "assembly_metadata.env").write_text(
+                'ASSEMBLER_REQUESTED="builder"\nASSEMBLER_USED="builder:1.1.2"\n', encoding="utf-8")
+            report = _render(tmp, [])
+            self.assertIn("- Montador requisitado: Gene-In Builder (saída importada)", report)
+            self.assertIn("- Montador utilizado: Gene-In Builder 1.1.2 (saída importada)", report)
+            self.assertNotIn("builder:1.1.2", report)
+
 
 if __name__ == "__main__":
     unittest.main()

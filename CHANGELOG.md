@@ -1,5 +1,20 @@
 # Histórico de entregas
 
+## Não publicado — correções após a revisão de 14/12/2026
+
+Correções do painel de revisão do Motor (PR #2). Nenhuma regra científica, limiar ou valor padrão mudou.
+
+- **`--builder-dir` aceita o Builder `1.1.2`** (publicado em 14/12/2026, tag `genein-builder-1.1.2`). O changelog do Builder registra que algoritmos, limiares e formatos de saída da `1.1.1` foram mantidos; mudaram a interface, os relatórios, o guia de instalação e o identificador de versão gravado nos arquivos. Antes, uma saída da `1.1.2` parava a importação com código 2 e `BUILDER_INPUT_INVALID`.
+- O laudo de uma execução com `--contigs` nomeia a montagem externa (**contigs fornecidos (--contigs)** e **montagem externa, feita fora do Gene-In**) em vez de repetir o rótulo cru `provided`.
+- Quando nenhum candidato passa pelos filtros, o laudo e a exportação dizem que o resultado não exclui o vírus procurado, em vez de só mostrar a lista vazia.
+- `stage_sample.sh` reconhece `.FASTQ.GZ` em maiúsculas; o executor do painel lê saída não UTF-8 sem quebrar e trata erro de disco; `validate_sample_id` recusa um identificador que não seja texto.
+- O painel guarda no máximo 20 cópias de segurança da configuração, em vez de acumular uma por gravação.
+- As 12 mensagens de erro da CLI que ainda estavam em inglês passaram para português.
+- `bundle/install_wsl.sh` tem um espelho no GitHub para o micromamba quando `micro.mamba.pm` não responde, com o mesmo SHA-256 conferido, e aceita um pacote já baixado em `bundle/cache/micromamba.tar.bz2`.
+- `make_demo_fastq.py --save-ref` grava a referência do exemplo sintético, e o [guia de começo](docs/COMECAR.md) ganhou um primeiro teste completo que roda em poucos minutos sem internet.
+- O registro de parâmetros cobre os seis parâmetros do veredito e dos controles que faltavam, para que uma mudança neles apareça na validação.
+- Textos da `2.1.0` publicada em dia: README, guias, `CITATION.cff`, selos de estado e as versões aceitas do Builder.
+
 ## 2.1.0 — 14/12/2026
 
 Publicado no repositório `AlexgrothViro/Gene-In` (tag `v2.1.0`). O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e `1.1.1`.

@@ -293,9 +293,15 @@ fi
   assembler_used_label="${ASSEMBLER_USED:-desconhecido}"
   if [[ "$assembler_requested_label" == "provided" ]]; then
     assembler_requested_label="contigs fornecidos (--contigs)"
+  elif [[ "$assembler_requested_label" == "builder" ]]; then
+    assembler_requested_label="Gene-In Builder (saída importada)"
   fi
   if [[ "$assembler_used_label" == "provided" ]]; then
     assembler_used_label="montagem externa, feita fora do Gene-In"
+  elif [[ "$assembler_used_label" == "builder" ]]; then
+    assembler_used_label="Gene-In Builder (saída importada)"
+  elif [[ "$assembler_used_label" == builder:* ]]; then
+    assembler_used_label="Gene-In Builder ${assembler_used_label#builder:} (saída importada)"
   fi
   echo "- Montador requisitado: ${assembler_requested_label}"
   echo "- Montador utilizado: ${assembler_used_label}"

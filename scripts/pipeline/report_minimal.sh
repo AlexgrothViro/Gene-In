@@ -417,7 +417,7 @@ PY
     echo
     if [[ $n_reads -gt 0 ]]; then
       echo "> [!NOTE]"
-      echo "> Hits computacionais foram detectados por busca direta das reads; este resultado é separado da montagem e não confirma origem biológica."
+      echo "> Hits computacionais foram recuperados por busca direta das reads; este resultado é separado da montagem e não confirma origem biológica."
       echo
       echo "- **Total de reads resgatadas:** ${n_reads}"
       echo "- **Arquivo de candidatos:** \`${RESCUE_TSV}\`"

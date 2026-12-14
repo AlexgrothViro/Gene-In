@@ -1,8 +1,8 @@
 # Histórico de entregas
 
-## 2.1.0 — candidata ainda não publicada
+## 2.1.0 — 14/12/2026
 
-O pacote oficial e a verificação de instalação da entrega final estão pendentes. O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e da candidata `1.1.1`.
+Publicado no repositório `AlexgrothViro/Gene-In` (tag `v2.1.0`). O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e `1.1.1`.
 
 `genein --version` informa a versão e o commit da fonte em execução, inclusive quando o ambiente Python foi preparado com outra cópia do Motor.
 

@@ -6,7 +6,7 @@
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/status-candidata-dark.svg">
-  <img alt="Candidata · ainda não publicada" src="docs/assets/status-candidata-light.svg" width="240" height="24">
+  <img alt="Publicado · v2.1.0" src="docs/assets/status-candidata-light.svg" width="240" height="24">
 </picture>
 
 Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequências virais candidatas para revisão humana e inclui uma rota de busca de fragmentos de 20–100 pb.
@@ -19,7 +19,7 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 
 ## Status da versão
 
-**Candidata · ainda não publicada** (`2.1.0`). A avaliação local exige uma cópia autorizada e o SHA exato da fonte (o código de 40 caracteres que identifica o commit, informado pelo responsável). O pacote oficial e a verificação de instalação da entrega final estão pendentes.
+**Publicado** como `v2.1.0` em 14/12/2026 (tag `v2.1.0`, commit `7b409524df960bfb36c13f9ffcc0f42b8b94304b`). Baixe a fonte pela release `v2.1.0` do repositório `AlexgrothViro/Gene-In` no GitHub (ou `git clone --branch v2.1.0`) e confira o commit com `git rev-parse HEAD` ou com `genein --version`.
 
 ## Começar
 
@@ -36,7 +36,7 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 ## Limitações
 
 - **Identidade.** `genein --version` e `RELEASE.json` identificam o software `2.1.0`. `SOURCE_COMMIT`, gravado no pacote por `scripts/ops/build_release.py`, registra o SHA da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
-- **Integração.** `--builder-dir` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e da candidata `1.1.1`. A pasta precisa ter `manifesto_execucao.json` e `resumo.json`, que o Builder grava ao concluir.
+- **Integração.** `--builder-dir` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e `1.1.1`. A pasta precisa ter `manifesto_execucao.json` e `resumo.json`, que o Builder grava ao concluir.
 - **Validação.** Contratos, interface e regressões sintéticas são verificações de software. O portão histórico `G0.8` continua reprovado. A recuperação de 20–100 pb, a sensibilidade, a especificidade e a taxa de falsos candidatos em amostras reais seguem sem estimativa para esta versão. A triagem apoia revisão humana em pesquisa. Consulte o [estado da validação](docs/validacao.md).
 - **Bancos.** O pacote não traz bancos de referência. Prepare o banco antes da primeira análise, pelo painel ou pela linha de comando. Consulte [Uso e bancos](docs/uso-e-bancos.md).
 

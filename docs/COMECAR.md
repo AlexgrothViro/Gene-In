@@ -1,6 +1,6 @@
 # Começar — Gene-In Motor 2.1.0
 
-**Candidata · ainda não publicada.** O pacote oficial ainda está indisponível. Para avaliar esta versão, obtenha do responsável uma cópia autorizada da fonte e o SHA completo esperado (o código de 40 caracteres que identifica o commit). Sem ambos, aguarde a entrega.
+**Publicado** como `v2.1.0` em 14/12/2026 (tag `v2.1.0`, commit `7b409524df960bfb36c13f9ffcc0f42b8b94304b`). Baixe a fonte pela release `v2.1.0` do repositório `AlexgrothViro/Gene-In` no GitHub (arquivo *Source code*) ou clone a tag: `git clone --branch v2.1.0` seguido do endereço do repositório.
 
 Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar o terminal, prefira o aplicativo Gene-In Desktop, que instala e abre este mesmo motor.
 
@@ -8,7 +8,7 @@ Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar
 
 ## 1. Conferir a fonte e os requisitos
 
-Abra um terminal na raiz da cópia fornecida (a pasta que contém `README.md` e `bundle/`). Em um checkout Git, execute `git rev-parse HEAD` e compare a saída com o SHA completo informado para a avaliação. Em um pacote recebido para conferência, leia a primeira linha de `SOURCE_COMMIT` e confirme também o hash do pacote conforme a entrega. Prossiga somente com a revisão esperada.
+Abra um terminal na raiz da fonte (a pasta que contém `README.md` e `bundle/`). Em um checkout Git, `git rev-parse HEAD` deve mostrar `7b409524df960bfb36c13f9ffcc0f42b8b94304b`. No arquivo *Source code* da release, a primeira linha de `SOURCE_COMMIT` mostra o mesmo commit.
 
 - **Sistema.** Linux `x86_64` ou Ubuntu 24.04 no WSL2.
 - **Ferramentas.** Bash, `make`, Python 3, `curl`, `tar`, `bzip2` e internet na primeira instalação.
@@ -45,4 +45,4 @@ O pacote não traz bancos de referência. Antes da primeira análise, prepare um
 - **A instalação para por falta de ferramentas.** Consulte os pré-requisitos em [Instalação e reprodução](installation-reproducibility.md) e repita a instalação.
 - **A pasta-fonte foi movida.** Restaure o caminho original ou reinstale a partir da nova localização.
 - **O painel recusa o acesso.** Use o endereço completo com o identificador de sessão exibido no terminal atual. Veja [Portas do painel](dashboard-portas.md).
-- **Versões aceitas do Builder.** O `--builder-dir` do Motor `2.1.0` aceita `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e a candidata `1.1.1`. Aponte para a pasta de saída completa do Builder: sem `resumo.json`, a importação para com uma mensagem.
+- **Versões aceitas do Builder.** O `--builder-dir` do Motor `2.1.0` aceita `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0` e `1.1.1`. Aponte para a pasta de saída completa do Builder: sem `resumo.json`, a importação para com uma mensagem.

@@ -8,7 +8,7 @@ Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar
 
 ## 1. Conferir a fonte e os requisitos
 
-Abra um terminal na raiz da fonte (a pasta que contém `README.md` e `bundle/`). Em um checkout Git, `git rev-parse HEAD` deve mostrar `7b409524df960bfb36c13f9ffcc0f42b8b94304b`. No arquivo *Source code* da release, a primeira linha de `SOURCE_COMMIT` mostra o mesmo commit.
+Abra um terminal na raiz da fonte (a pasta que contém `README.md` e `bundle/`). Quem clonou a tag `v2.1.0` vê `git rev-parse HEAD` igual a `7b409524df960bfb36c13f9ffcc0f42b8b94304b`; quem clonou a `main` vê o commit mais recente, que é normal. No arquivo *Source code* da release, a primeira linha de `SOURCE_COMMIT` traz o commit da tag. `bash bundle/run.sh genein --version` mostra a versão e o commit; ele diz `commit unavailable` quando a pasta foi copiada sem o `.git` e sem ser pelo arquivo da release, e nesse caso a cópia não é rastreável.
 
 - **Sistema.** Linux `x86_64` ou Ubuntu 24.04 no WSL2.
 - **Ferramentas.** Bash, `make`, Python 3, `curl`, `tar`, `bzip2` e internet na primeira instalação.
@@ -23,6 +23,8 @@ bash bundle/install_wsl.sh
 ```
 
 O instalador atende Linux nativo e Ubuntu no WSL2. Mantenha a pasta-fonte no mesmo local. Se for usar um ambiente isolado, consulte [Instalação e reprodução](installation-reproducibility.md#linux-ou-terminal-ubuntuwsl) antes de instalar.
+
+O instalador baixa o micromamba do endereço oficial e, se ele estiver indisponível ou bloqueado na sua rede, do espelho oficial no GitHub; o arquivo só é aceito se o SHA-256 conferir. Numa máquina sem internet, baixe o mesmo arquivo em outro computador e salve como `bundle/cache/micromamba.tar.bz2` dentro desta cópia antes de instalar. Os pacotes científicos, porém, ainda exigem internet na primeira instalação.
 
 ## 3. Fazer a primeira verificação
 

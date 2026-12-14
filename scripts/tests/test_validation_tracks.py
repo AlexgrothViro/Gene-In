@@ -224,6 +224,26 @@ class ValidationTrackTests(unittest.TestCase):
         self.assertIn("locus.minimum_candidate_bp", PARAMETER_REGISTRY)
         self.assertEqual(PARAMETER_REGISTRY["blast.dual_mode_max_bp"].stage, "initial_blast")
 
+    def test_parameter_registry_covers_verdict_and_control_parameters(self):
+        """Os parâmetros que decidem o veredito entram na comparação controlada."""
+        profile = json.loads((ROOT / "config/evidence_profiles.json").read_text(encoding="utf-8"))
+        thresholds = profile["profiles"]["open-analysis"]["thresholds"]
+        for key in (
+            "sample_evidence.multi_locus_minimum",
+            "sample_evidence.multi_locus_total_bp",
+            "sample_evidence.genome_breadth_1x",
+            "sample_evidence.median_covered_depth",
+            "controls.provisional_sample_to_negative_ratio",
+            "controls.uncontrolled_maximum",
+        ):
+            with self.subTest(parameter=key):
+                self.assertIn(key, PARAMETER_REGISTRY)
+                spec = PARAMETER_REGISTRY[key]
+                self.assertTrue(spec.connected_in_pipeline)
+                self.assertEqual(spec.stage, "evidence_classification")
+                section, name = key.split(".", 1)
+                self.assertIn(name, thresholds.get(section, {}), "parâmetro ausente do perfil")
+
     def test_pipeline_panel_covers_length_ladder_and_hard_competitors(self):
         panel = json.loads(
             (ROOT / "config/experimental/validation/sample_panel_pipeline.json").read_text(encoding="utf-8")

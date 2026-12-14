@@ -1,6 +1,6 @@
 # Instalação e reprodução
 
-Guia técnico detalhado da candidata **2.1.0** (esquema Evidence `2.0.0-alpha.2`). Para o caminho curto inicial, consulte [Começar](COMECAR.md) e o [README](../README.md); a [nota da integração 2.0.2](memoria-e-disco.md) explica o processamento em disco, e o [histórico](../CHANGELOG.md) conserva os fechamentos anteriores. A instalação prepara a fonte e as ferramentas; bancos, índices de hospedeiro e dados de pesquisa são preparados separadamente.
+Guia técnico detalhado da versão publicada **2.1.1** (esquema Evidence `2.0.0-alpha.2`). Para o caminho curto inicial, consulte [Começar](COMECAR.md) e o [README](../README.md); a [nota da integração 2.0.2](memoria-e-disco.md) explica o processamento em disco, e o [histórico](../CHANGELOG.md) conserva os fechamentos anteriores. A instalação prepara a fonte e as ferramentas; bancos, índices de hospedeiro e dados de pesquisa são preparados separadamente.
 
 ## Plataformas e pré-requisitos
 
@@ -36,7 +36,7 @@ bash run_linux.sh
 Para uma instalação separada, defina um prefixo novo **antes de todas as chamadas** de instalação, abertura e análise:
 
 ```bash
-export GENEIN_BUNDLE_DIR="$HOME/.gene-in-2.1.0"
+export GENEIN_BUNDLE_DIR="$HOME/.gene-in-2.1.1"
 bash bundle/install_wsl.sh
 bash bundle/run.sh test-env
 bash run_linux.sh
@@ -78,9 +78,9 @@ O servidor usa arquivos e ferramentas do computador local. Não há implantaçã
 | `environment.linux-64.explicit.txt` | URLs e checksums dos pacotes Conda da plataforma |
 | `requirements.lock.txt` | Versões e hashes das dependências Python adicionais |
 
-O instalador obtém o micromamba **2.9.0** (linux-64). O tar.bz2 conferido, o mesmo arquivo que contém `bin/micromamba`, tem sha256 `8761c382127e6363bd9e0a2451aa3ef90d071a79133f736e2f759a3bf13040dd`. Um cache em `bundle/cache/` só é aceito com esse hash. Esse pin é do instalador; os pacotes do ambiente continuam em `environment.lock.yml`, `environment.linux-64.explicit.txt` e `requirements.lock.txt`.
+O instalador obtém o micromamba **2.9.0** (linux-64) do endereço oficial e, quando ele está indisponível ou bloqueado na rede, do espelho oficial no GitHub (`mamba-org/micromamba-releases`, etiqueta `2.9.0-0`); os dois servem o mesmo arquivo. O tar.bz2 conferido, o mesmo arquivo que contém `bin/micromamba`, tem sha256 `8761c382127e6363bd9e0a2451aa3ef90d071a79133f736e2f759a3bf13040dd`, e nenhuma das origens é aceita sem esse hash. Um cache em `bundle/cache/micromamba.tar.bz2` também só é aceito com esse hash, e é o caminho para instalar sem internet. Esse pin é do instalador; os pacotes do ambiente continuam em `environment.lock.yml`, `environment.linux-64.explicit.txt` e `requirements.lock.txt`.
 
-O instalador usa o lock explícito, instala wheels com os hashes registrados e instala o Gene-In com `--no-build-isolation --no-deps`. Um ambiente existente é comparado aos registros Conda exigidos; divergências interrompem a preparação. A comparação lê `conda-meta`, não revalida byte a byte todos os binários, e admite pacotes adicionais. Para reproduzir o conjunto completo, use um prefixo novo.
+Só o lock Conda não basta para executar o Motor: um prefixo criado apenas com `environment.linux-64.explicit.txt` fica sem as dependências Python de `requirements.lock.txt` (entre elas `jsonschema`) e sem o próprio pacote `genein`, e nesse estado `genein --version` falha no import. O instalador usa o lock explícito, instala wheels com os hashes registrados e instala o Gene-In com `--no-build-isolation --no-deps`. Um ambiente existente é comparado aos registros Conda exigidos; divergências interrompem a preparação. A comparação lê `conda-meta`, não revalida byte a byte todos os binários, e admite pacotes adicionais. Para reproduzir o conjunto completo, use um prefixo novo.
 
 Preserve a versão da fonte, o commit, os locks, os hashes das entradas e dos bancos, os manifestos e a configuração resolvida de cada análise. A [citação](citacao.md) lista o conjunto mínimo a relatar.
 

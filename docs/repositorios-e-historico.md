@@ -1,8 +1,8 @@
 # Gene-In — fonte e histórico
 
-Esta fonte acompanha o Gene-In Motor `2.1.0`. O Desktop e o Builder são produtos separados. Use [Começar](COMECAR.md) para conferir a identidade da cópia autorizada e o [guia de citação](citacao.md) para identificar a revisão executada.
+Esta fonte acompanha o Gene-In Motor `2.1.1`. O Desktop e o Builder são produtos separados. Use [Começar](COMECAR.md) para conferir a identidade da cópia e o [guia de citação](citacao.md) para identificar a revisão executada.
 
-As candidatas estão em revisão com acesso restrito. Consulte o [histórico na fonte Git](../CHANGELOG.md) e o [estado da validação](validacao.md) para distinguir mudanças de software e evidência por versão.
+O repositório público `AlexgrothViro/Gene-In` é a casa oficial do Motor desde a `v2.1.0`; `GENE-IN-2.0.0` fica como histórico. Consulte o [histórico na fonte Git](../CHANGELOG.md) e o [estado da validação](validacao.md) para distinguir mudanças de software e evidência por versão.
 
 ## Repositórios históricos
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Distribution 2.1.0 keeps the Evidence contract format version."""
+"""Distribution 2.1.1 keeps the Evidence contract format version."""
 import json
 import unittest
 from pathlib import Path
@@ -17,8 +17,8 @@ class SoftwareVersionTests(unittest.TestCase):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         release = json.loads((ROOT / "RELEASE.json").read_text(encoding="utf-8"))
         citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-        self.assertEqual(project["project"]["version"], "2.1.0")
-        self.assertEqual(release["software_version"], "2.1.0")
+        self.assertEqual(project["project"]["version"], "2.1.1")
+        self.assertEqual(release["software_version"], "2.1.1")
         self.assertEqual(release["scientific_revision"], "scientific_review_20261202_v1")
         self.assertEqual(release["evidence_contract"], "2.0.0-alpha.2")
         self.assertEqual(release["closure_commit"], "42a2c135666337b025b9cd1cdde5b8ae208831f6")
@@ -32,7 +32,7 @@ class SoftwareVersionTests(unittest.TestCase):
         self.assertEqual(release["candidate_version"], "2.0.0rc1")
         self.assertIn("`SOURCE_COMMIT`", citation_guide)
         self.assertIn("`candidate_version`", citation_guide)
-        self.assertIn("version: 2.1.0\n", citation)
+        self.assertIn("version: 2.1.1\n", citation)
 
     def test_user_docs_no_longer_claim_an_unmerged_memory_pr(self):
         banned = (

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 
-SAMPLE=""; CONTIGS=""; BLAST=""; OUT=""; SEARCH_PROFILE=""; BUILDER_IMPORT=""
+SAMPLE=""; CONTIGS=""; BLAST=""; OUT=""; SEARCH_PROFILE=""; BUILDER_IMPORT=""; ASSEMBLY_METADATA=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --sample) SAMPLE="${2:-}"; shift 2 ;;
@@ -11,12 +11,15 @@ while [[ $# -gt 0 ]]; do
     --out) OUT="${2:-}"; shift 2 ;;
     --search-profile) SEARCH_PROFILE="${2:-}"; shift 2 ;;
     --builder-import) BUILDER_IMPORT="${2:-}"; shift 2 ;;
+    --assembly-metadata) ASSEMBLY_METADATA="${2:-}"; shift 2 ;;
     *) echo "[ERRO] arg inválido: $1" >&2; exit 1 ;;
   esac
 done
 [[ -z "$SAMPLE" || -z "$CONTIGS" || -z "$BLAST" || -z "$OUT" ]] && { echo "[ERRO] uso: --sample --contigs --blast --out" >&2; exit 1; }
 
-METADATA_FILE="$(dirname "$CONTIGS")/assembly_metadata.env"
+# Com --contigs, os contigs ficam fora da pasta canônica da montagem, então o
+# chamador informa onde está o metadado; sem ele, procura ao lado dos contigs.
+METADATA_FILE="${ASSEMBLY_METADATA:-$(dirname "$CONTIGS")/assembly_metadata.env}"
 if [[ -f "$METADATA_FILE" ]]; then
   # User config/generated metadata is resolved at runtime.
   # shellcheck disable=SC1090
@@ -286,8 +289,22 @@ fi
     echo
   fi
   echo "## Assembly"
-  echo "- Montador requisitado: ${ASSEMBLER_REQUESTED:-desconhecido}"
-  echo "- Montador utilizado: ${ASSEMBLER_USED:-desconhecido}"
+  assembler_requested_label="${ASSEMBLER_REQUESTED:-desconhecido}"
+  assembler_used_label="${ASSEMBLER_USED:-desconhecido}"
+  if [[ "$assembler_requested_label" == "provided" ]]; then
+    assembler_requested_label="contigs fornecidos (--contigs)"
+  elif [[ "$assembler_requested_label" == "builder" ]]; then
+    assembler_requested_label="Gene-In Builder (saída importada)"
+  fi
+  if [[ "$assembler_used_label" == "provided" ]]; then
+    assembler_used_label="montagem externa, feita fora do Gene-In"
+  elif [[ "$assembler_used_label" == "builder" ]]; then
+    assembler_used_label="Gene-In Builder (saída importada)"
+  elif [[ "$assembler_used_label" == builder:* ]]; then
+    assembler_used_label="Gene-In Builder ${assembler_used_label#builder:} (saída importada)"
+  fi
+  echo "- Montador requisitado: ${assembler_requested_label}"
+  echo "- Montador utilizado: ${assembler_used_label}"
   echo "- Fallback ativado: $([[ ${ASSEMBLY_FALLBACK:-0} -eq 1 ]] && echo "Sim" || echo "Não")"
   echo "- Tipo de falha de montagem: ${ASSEMBLY_FAILURE_TYPE:-Nenhuma}"
   echo "- Contigs gerados: ${contig_count}"
@@ -417,7 +434,7 @@ PY
     echo
     if [[ $n_reads -gt 0 ]]; then
       echo "> [!NOTE]"
-      echo "> Hits computacionais foram detectados por busca direta das reads; este resultado é separado da montagem e não confirma origem biológica."
+      echo "> Hits computacionais foram recuperados por busca direta das reads; este resultado é separado da montagem e não confirma origem biológica."
       echo
       echo "- **Total de reads resgatadas:** ${n_reads}"
       echo "- **Arquivo de candidatos:** \`${RESCUE_TSV}\`"

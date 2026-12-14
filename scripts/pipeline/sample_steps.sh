@@ -793,6 +793,7 @@ if [[ "$INPUT_MODE" == "BUILDER" ]]; then
 fi
 REPORT="${WORK_ROOT}/results/reports/${SAMPLE_NAME}_summary.md"
 REPORT_ARGS=(--sample "$SAMPLE_NAME" --contigs "$ASSEMBLY_CONTIGS" --blast "$OUT" --out "$REPORT" --search-profile "$SEARCH_PROFILE_MANIFEST")
+[[ -z "${METADATA_FILE:-}" || ! -f "${METADATA_FILE}" ]] || REPORT_ARGS+=(--assembly-metadata "$METADATA_FILE")
 [[ -z "${BUILDER_IMPORT_RECEIPT:-}" ]] || REPORT_ARGS+=(--builder-import "$BUILDER_IMPORT_RECEIPT")
 "$SCRIPT_DIR/report_minimal.sh" "${REPORT_ARGS[@]}"
 evidence_state_status running "done" running

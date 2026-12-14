@@ -905,6 +905,17 @@ def test_builder_1_1_1_accepted(tmp_path):
     assert importer.inspect_builder_dir(directory).version == "1.1.1"
 
 
+def test_builder_1_1_2_accepted(tmp_path):
+    # 1.1.2 (publicada em 14/12/2026) mantem algoritmos, limiares e formatos de saida da 1.1.1;
+    # muda interface, relatorios, guia de instalacao e o identificador de versao nos arquivos.
+    directory = _make_builder_dir(
+        tmp_path / "builder112", version="1.1.2", status="ok",
+        contigs=[("contig_1", "ACGT" * 60)], fragments=[("contig_1", "ACGT" * 60)],
+        unmapped_r1=[], unmapped_r2=[],
+    )
+    assert importer.inspect_builder_dir(directory).version == "1.1.2"
+
+
 def _stage_cli(bdir: Path, out_dir: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(IMPORTER_PATH), "stage", "--builder-dir", str(bdir), "--sample", "S_RESUMO",

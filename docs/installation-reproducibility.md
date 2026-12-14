@@ -1,6 +1,6 @@
 # Instalação e reprodução
 
-Guia técnico detalhado da candidata **2.1.0** (esquema Evidence `2.0.0-alpha.2`). Para o caminho curto inicial, consulte [Começar](COMECAR.md) e o [README](../README.md); a [nota da integração 2.0.2](memoria-e-disco.md) explica o processamento em disco, e o [histórico](../CHANGELOG.md) conserva os fechamentos anteriores. A instalação prepara a fonte e as ferramentas; bancos, índices de hospedeiro e dados de pesquisa são preparados separadamente.
+Guia técnico detalhado da versão publicada **2.1.1** (esquema Evidence `2.0.0-alpha.2`). Para o caminho curto inicial, consulte [Começar](COMECAR.md) e o [README](../README.md); a [nota da integração 2.0.2](memoria-e-disco.md) explica o processamento em disco, e o [histórico](../CHANGELOG.md) conserva os fechamentos anteriores. A instalação prepara a fonte e as ferramentas; bancos, índices de hospedeiro e dados de pesquisa são preparados separadamente.
 
 ## Plataformas e pré-requisitos
 
@@ -36,7 +36,7 @@ bash run_linux.sh
 Para uma instalação separada, defina um prefixo novo **antes de todas as chamadas** de instalação, abertura e análise:
 
 ```bash
-export GENEIN_BUNDLE_DIR="$HOME/.gene-in-2.1.0"
+export GENEIN_BUNDLE_DIR="$HOME/.gene-in-2.1.1"
 bash bundle/install_wsl.sh
 bash bundle/run.sh test-env
 bash run_linux.sh

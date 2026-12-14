@@ -1,6 +1,6 @@
-# Começar — Gene-In Motor 2.1.0
+# Começar — Gene-In Motor 2.1.1
 
-**Publicado** como `v2.1.0` em 14/12/2026 (tag `v2.1.0`, commit `7b409524df960bfb36c13f9ffcc0f42b8b94304b`). Baixe a fonte pela release `v2.1.0` do repositório `AlexgrothViro/Gene-In` no GitHub (arquivo *Source code*) ou clone a tag: `git clone --branch v2.1.0` seguido do endereço do repositório.
+**Publicado** como `v2.1.1` em 14/12/2026 (tag `v2.1.1`). Baixe a fonte pela release `v2.1.1` do repositório `AlexgrothViro/Gene-In` no GitHub (arquivo *Source code*) ou clone a tag: `git clone --branch v2.1.1` seguido do endereço do repositório.
 
 Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar o terminal, prefira o aplicativo Gene-In Desktop, que instala e abre este mesmo motor.
 
@@ -8,7 +8,7 @@ Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar
 
 ## 1. Conferir a fonte e os requisitos
 
-Abra um terminal na raiz da fonte (a pasta que contém `README.md` e `bundle/`). Quem clonou a tag `v2.1.0` vê `git rev-parse HEAD` igual a `7b409524df960bfb36c13f9ffcc0f42b8b94304b`; quem clonou a `main` vê o commit mais recente, que é normal. No arquivo *Source code* da release, a primeira linha de `SOURCE_COMMIT` traz o commit da tag. `bash bundle/run.sh genein --version` mostra a versão e o commit; ele diz `commit unavailable` quando a pasta foi copiada sem o `.git` e sem ser pelo arquivo da release, e nesse caso a cópia não é rastreável.
+Abra um terminal na raiz da fonte (a pasta que contém `README.md` e `bundle/`). Quem clonou a tag `v2.1.1` vê em `git rev-parse HEAD` o commit da tag, que é o mesmo da primeira linha de `SOURCE_COMMIT` no arquivo da release; quem clonou a `main` vê o commit mais recente, que é normal. No arquivo *Source code* da release, a primeira linha de `SOURCE_COMMIT` traz o commit da tag. `bash bundle/run.sh genein --version` mostra a versão e o commit; ele diz `commit unavailable` quando a pasta foi copiada sem o `.git` e sem ser pelo arquivo da release, e nesse caso a cópia não é rastreável.
 
 - **Sistema.** Linux `x86_64` ou Ubuntu 24.04 no WSL2.
 - **Ferramentas.** Bash, `make`, Python 3, `curl`, `tar`, `bzip2` e internet na primeira instalação.
@@ -34,7 +34,7 @@ bash bundle/run.sh genein --version
 bash bundle/run.sh genein run --help
 ```
 
-O primeiro comando confere as ferramentas do ambiente; o segundo mostra a versão e o commit; o terceiro lista as opções de uma análise. A versão esperada é `2.1.0`. `SOURCE_COMMIT` identifica a revisão da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
+O primeiro comando confere as ferramentas do ambiente; o segundo mostra a versão e o commit; o terceiro lista as opções de uma análise. A versão esperada é `2.1.1`. `SOURCE_COMMIT` identifica a revisão da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
 
 Para verificar a abertura do painel, execute `bash run_linux.sh` e use o endereço local completo exibido no terminal. Confira se o painel abre e encerre com `Ctrl+C`, sem baixar bancos nem iniciar análises.
 

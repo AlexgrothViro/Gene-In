@@ -36,11 +36,36 @@ O primeiro comando confere as ferramentas do ambiente; o segundo mostra a versã
 
 Para verificar a abertura do painel, execute `bash run_linux.sh` e use o endereço local completo exibido no terminal. Confira se o painel abre e encerre com `Ctrl+C`, sem baixar bancos nem iniciar análises.
 
-## 4. Próximo passo: banco e primeira análise
+## 4. Primeiro teste completo, em poucos minutos, sem internet
+
+Antes de usar amostra de verdade, vale rodar o caminho inteiro com um exemplo gerado na hora. Ele é **sintético**: não representa vírus nenhum e não demonstra detecção, só mostra que a instalação funciona de ponta a ponta.
+
+Na raiz da fonte:
+
+```bash
+# 1. Gera um par de FASTQ e a referência correspondente numa pasta fora do programa
+python3 scripts/ops/make_demo_fastq.py --random --save-ref ~/genein-exemplo/referencia_exemplo.fasta \
+  --outdir ~/genein-exemplo --sample EXEMPLO --pairs 600 --seed 7
+
+# 2. Monta um banco local a partir dessa referência (sem NCBI)
+make db DB=exemplo_local REF_FASTA=~/genein-exemplo/referencia_exemplo.fasta
+
+# 3. Roda a análise
+bundle/run.sh genein run --sample EXEMPLO \
+  --r1 ~/genein-exemplo/EXEMPLO_R1.fastq.gz --r2 ~/genein-exemplo/EXEMPLO_R2.fastq.gz \
+  --output-root ~/genein-exemplo/run --blast-db blastdb/exemplo_local \
+  --assembler spades --threads 2
+```
+
+O relatório sai em `~/genein-exemplo/run/results/reports/EXEMPLO_summary.md`. Com essa semente, o esperado é **1 contig de cerca de 10 kb com identidade 100%** contra a referência `exemplo_sintetico_10kb`. A execução leva poucos segundos e usa pouca memória. Sem `--save-ref`, o mesmo comando gera um **controle negativo** (leituras de sequência aleatória, que não devem bater com banco nenhum).
+
+Se você usa o ambiente do `bundle/`, prefixe os comandos com `bash bundle/run.sh`. Para apagar o banco e os resultados do teste, use `make clean-safe` e remova a pasta `~/genein-exemplo`.
+
+## 5. Banco de referência e primeira análise de verdade
 
 O pacote não traz bancos de referência. Antes da primeira análise, prepare um banco (no painel, em **Nova análise**, etapa **Banco**, botão **Preparar banco selecionado**; ou pela linha de comando) e depois escolha a amostra. Os comandos e exemplos estão em [Uso e bancos](uso-e-bancos.md). Os resultados são candidatos para revisão humana, não diagnóstico.
 
-## 5. Se algo falhar
+## 6. Se algo falhar
 
 - **A instalação para por falta de ferramentas.** Consulte os pré-requisitos em [Instalação e reprodução](installation-reproducibility.md) e repita a instalação.
 - **A pasta-fonte foi movida.** Restaure o caminho original ou reinstale a partir da nova localização.

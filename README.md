@@ -35,6 +35,10 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 
 ## Limitações
 
+**Em espera.** A revisão dos critérios de cobertura, especificidade e controles com suporte zero continua pendente. O código `DETECTED` exige revisão humana.
+
+**Em desenvolvimento.** Remapeamento e comparação competitiva (decoy) permanecem opcionais e experimentais. Consulte as [pendências de interpretação](docs/validacao.md#pendências-de-interpretação).
+
 - **Identidade.** `genein --version` e `RELEASE.json` identificam o software `2.1.1`. `SOURCE_COMMIT`, gravado no pacote por `scripts/ops/build_release.py`, registra o SHA da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
 - **Integração.** `--builder-dir` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0`, `1.1.1` e `1.1.2`. A pasta precisa ter `manifesto_execucao.json` e `resumo.json`, que o Builder grava ao concluir.
 - **Validação.** Contratos, interface e regressões sintéticas são verificações de software. O portão histórico `G0.8` continua reprovado. A recuperação de 20–100 pb, a sensibilidade, a especificidade e a taxa de falsos candidatos em amostras reais seguem sem estimativa para esta versão. A triagem apoia revisão humana em pesquisa. Consulte o [estado da validação](docs/validacao.md).

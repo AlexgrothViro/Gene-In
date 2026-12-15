@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 
 import { assemblerLabel, elapsed, evidenceLabel, formatDate, jobLabel, normalizeStatus, runIdentity } from "../js/adapters.js";
 import { createElement, replaceContent, setText } from "../js/dom.js";
-import { analysisDimensions, outcomePanel } from "../js/components.js";
-import { renderResults, renderTrack } from "../js/operational.js";
+import { analysisDimensions, conclusionLabel, outcomePanel, reviewNotice } from "../js/components.js";
+import { optionalEvidenceControls, renderResults, renderTrack } from "../js/operational.js";
 import { parseRoute, routeHref, startRouter } from "../js/router.js";
 import { ACTIVE_JOB_STORAGE_KEY, activateJob, createStore, loadActiveJob, persistActiveJob } from "../js/state.js";
 import { postForm } from "../js/api.js";
@@ -114,7 +114,7 @@ test("compare distinguishes a configured decoy, a disabled decoy and missing pro
   const elements = (node) => [node, ...(node.children || []).flatMap(elements)];
   const nodes = elements(await renderComparison(ids));
   const identity = nodes.find(node => node.tagName === "TABLE" && node.children[0].textContent === "Identidade e compatibilidade");
-  const column = identity.children[1].children[0].children.findIndex(cell => cell.textContent === "Banco competitivo (decoy)");
+  const column = identity.children[1].children[0].children.findIndex(cell => cell.textContent === "Banco competitivo (decoy) — Em desenvolvimento");
   assert.ok(column >= 0);
   assert.deepEqual(identity.children[2].children.map(row => row.children[column].children[0].textContent),
     ["Configurado", "Sem banco configurado", "Não registrado"]);
@@ -180,6 +180,26 @@ test("results distinguish files that failed this app's validation from an analys
   assert.ok(failed.some(text => text.includes("A análise não concluiu")));
   assert.ok(!failed.includes("Arquivos não validados"));
   assert.ok(failed.includes("Interrompida"));
+});
+
+test("review notices distinguish pending interpretation from experimental options", (t) => {
+  const previous = { document: globalThis.document, Node: globalThis.Node };
+  globalThis.document = fakeDocument();
+  globalThis.Node = class {};
+  t.after(() => Object.assign(globalThis, previous));
+  const text = node => [node.textContent || "", ...(node.children || []).map(text)].join(" ");
+  const notice = text(reviewNotice());
+  for (const phrase of ["Em espera", "cobertura do genoma", "especificidade", "suporte zero"]) {
+    assert.ok(notice.includes(phrase), phrase);
+  }
+  const options = text(optionalEvidenceControls(createStore({ wizard: {} })));
+  assert.match(options, /decoy\) — Em desenvolvimento/);
+  assert.match(options, /Remapeamento — Em desenvolvimento/);
+  const fields = Object.freeze({ analysis_outcome: "DETECTED", reported_conclusion: "DETECTED" });
+  const rendered = text(analysisDimensions(fields));
+  assert.doesNotMatch(rendered, /DETECTED/);
+  assert.equal(rendered.match(/avaliação em espera/g)?.length, 2);
+  assert.equal(conclusionLabel("NOT_EVALUABLE"), "NOT_EVALUABLE");
 });
 
 test("recovery labels never turn a candidate into confirmed viral detection", () => {

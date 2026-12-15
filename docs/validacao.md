@@ -2,6 +2,20 @@
 
 A entrega atual é uma ferramenta funcional de recuperação e apresentação de candidatos para triagem humana. Hospedeiro e banco são escolhas da análise. O caso-modelo dos testes usa suíno e picornavírus; esse par não define o alcance do programa.
 
+## Pendências de interpretação
+
+**Em espera.** A [revisão do Motor](https://github.com/AlexgrothViro/Gene-In/pull/2) apontou três situações em que o código `DETECTED` pode aparecer com evidência insuficiente.
+
+- A cobertura de uma região pode ser apresentada como cobertura de todo o genoma.
+- Na classificação `MULTI_LOCUS`, a especificidade das regiões pode estar em aberto.
+- Um controle pode constar como validado mesmo com suporte zero.
+
+Essas pendências continuam abertas. O painel apresenta os candidatos para revisão humana. Os arquivos exportados preservam os códigos originais. A presença de `DETECTED` nesses arquivos não confirma a presença do vírus.
+
+**Em desenvolvimento.** O remapeamento e a comparação competitiva (decoy) continuam disponíveis como opções experimentais. A conferência dos arquivos verifica sua integridade. A interpretação dos resultados ainda exige revisão.
+
+## Alcance dos testes de software
+
 O caminho dos fragmentos de 20–100 pb é exercitado por testes de software. O ensaio mecânico do CI (`scripts/tests/run_optional_e2e.py`) usa sequências sintéticas aleatórias de 20 a 100 pb. Cenários sintéticos controlados anteriores usaram referências exatas, uma semente, nenhum erro de sequenciamento, adaptadores informados explicitamente e filtro de hospedeiro desligado. Esses testes exercitam o caminho nas condições cobertas pelas fixtures. **Não demonstram a recuperação de fragmentos de 20–100 pb em amostras**, nem estimam sensibilidade ou precisão em material biológico degradado. Alinhamentos e bases alinhadas não demonstram origem viral. Candidatos espúrios continuam possíveis e devem permanecer identificáveis para revisão.
 
 A campanha histórica de 27 bibliotecas sintéticas e 108 braços comparativos foi concluída. Ela pertence a uma configuração anterior, apresentou discordâncias de atribuição taxonômica e conserva G0.8 reprovado e validação integral não aprovada. Não foi reexecutada nem reclassificada com esta entrega. Seus resultados não comprovam o desempenho da nova recuperação de reads/candidatos de 20–100 pb.

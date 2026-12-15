@@ -45,7 +45,8 @@ test("tracking refresh keeps the current view and scroll position", async (t) =>
   const main = await import("../js/main.js");
   const root = document.getElementById("route-view");
   // Primeira abertura da rota (navegação): pode mostrar carregamento e ir ao topo.
-  for (let attempt = 0; attempt < 50 && !timers.length; attempt += 1) await new Promise(resolve => setImmediate(resolve));
+  // O temporizador é agendado antes de a rota concluir a renderização e ajustar a rolagem.
+  for (let attempt = 0; attempt < 50 && !scrolls.length; attempt += 1) await new Promise(resolve => setImmediate(resolve));
   assert.ok(timers.length, "Acompanhar não agendou a atualização");
   assert.deepEqual(scrolls.at(-1), { top: 0, behavior: "instant" });
   const replacedBefore = root.replaced.length;

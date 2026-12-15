@@ -17,4 +17,8 @@ Motor de linha de comando e painel web local para Linux `x86_64` e Ubuntu no WSL
 
 O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0`, `1.1.1` e `1.1.2` via `--builder-dir`.
 
+**Em espera.** A revisão dos critérios de cobertura, especificidade e controles com suporte zero continua pendente. O código `DETECTED` exige revisão humana.
+
+**Em desenvolvimento.** Remapeamento e comparação competitiva (decoy) permanecem opcionais e experimentais. Consulte as [pendências de interpretação](docs/validacao.md#pendências-de-interpretação).
+
 [Estado da validação](docs/validacao.md) · [Licença](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md) · [Citação](docs/citacao.md) · [CITATION.cff](CITATION.cff)

@@ -19,7 +19,7 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 
 ## Status da versão
 
-**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a [2.1.0](https://github.com/AlexgrothViro/Gene-In/releases/tag/v2.1.0). Para identificar esta candidata, registre o commit da cópia utilizada.
+**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a 2.1.0. Consulte o [histórico de versões](CHANGELOG.md). Para identificar esta candidata, registre o commit da cópia utilizada.
 
 ## Começar
 

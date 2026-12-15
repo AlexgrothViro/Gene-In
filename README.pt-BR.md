@@ -11,7 +11,7 @@
 
 Motor de linha de comando e painel web local para Linux `x86_64` e Ubuntu no WSL2. Organiza sequências candidatas para revisão humana. A [documentação principal](README.md) também está em português.
 
-**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a [2.1.0](https://github.com/AlexgrothViro/Gene-In/releases/tag/v2.1.0). Para identificar esta candidata, registre o commit da cópia utilizada.
+**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a 2.1.0. Consulte o [histórico de versões](CHANGELOG.md). Para identificar esta candidata, registre o commit da cópia utilizada.
 
 `genein --version` informa a versão do software `2.1.1`. `SOURCE_COMMIT`, gravado por `scripts/ops/build_release.py` no pacote, informa o commit da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
 

@@ -1,6 +1,6 @@
 # Começar — Gene-In Motor 2.1.1
 
-**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a [2.1.0](https://github.com/AlexgrothViro/Gene-In/releases/tag/v2.1.0). Para identificar esta candidata, registre o commit da cópia utilizada.
+**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a 2.1.0. Consulte o [histórico de versões](../CHANGELOG.md). Para identificar esta candidata, registre o commit da cópia utilizada.
 
 Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar o terminal, prefira o aplicativo Gene-In Desktop, que inclui uma versão própria do Motor.
 

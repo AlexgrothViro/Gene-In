@@ -276,13 +276,13 @@ fi
   echo
   echo "Versão do programa 2.1.1"
   echo
-  echo "> **Interpretação.** Os candidatos requerem revisão humana. A similaridade, por si só, não confirma a presença, a origem ou a espécie. A ausência de candidatos não exclui a presença do alvo."
+  echo "> **Interpretação.** Os candidatos requerem revisão humana. A similaridade, por si só, não estabelece presença, origem ou espécie. A ausência de candidatos não exclui a presença do alvo."
   echo ">"
-  echo "> **Em espera.** Permanecem em revisão a distinção entre cobertura local e genômica, a especificidade em múltiplas regiões e a avaliação de controles com suporte zero."
+  echo "> **Em espera.** Permanecem em revisão a distinção entre cobertura local e genômica, a distinção entre similaridade compartilhada e sinal específico em múltiplas regiões e a avaliação de controles com suporte zero."
   echo ">"
-  echo "> **Em desenvolvimento.** Remapeamento e comparação competitiva (decoy). A indicação de uso desses recursos descreve a execução e não comprova sua validade científica."
+  echo "> **Em desenvolvimento.** Remapeamento e comparação competitiva (decoy). O registro de uso desses recursos descreve a execução. Ainda não há estimativa de desempenho para esta versão em amostras reais."
   echo
-  echo "> Uso para pesquisa e triagem bioinformática, não para diagnóstico. A confirmação exige evidência independente."
+  echo "> Uso para pesquisa e triagem bioinformática, não para diagnóstico. A interpretação requer evidência independente."
   if [[ -n "$UNASSEMBLED_LIMIT_ALERT" ]]; then
     echo ">"
     echo "> **Atenção — UNASSEMBLED_READS_ABOVE_LIMIT:** $UNASSEMBLED_LIMIT_ALERT"
@@ -442,7 +442,7 @@ PY
     echo
     if [[ $n_reads -gt 0 ]]; then
       echo "> [!NOTE]"
-      echo "> Os alinhamentos das leituras são apresentados separadamente da montagem e não confirmam a origem biológica."
+      echo "> Os alinhamentos das leituras são apresentados separadamente da montagem e não estabelecem a origem biológica."
       echo
       echo "- **Total de leituras recuperadas:** ${n_reads}"
       echo "- **Arquivo de candidatos:** \`${RESCUE_TSV}\`"

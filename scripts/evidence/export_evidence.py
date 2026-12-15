@@ -139,11 +139,11 @@ def render(
 
 Versão do programa 2.1.1
 
-> **Interpretação.** Os candidatos requerem revisão humana. A similaridade, por si só, não confirma a presença, a origem ou a espécie. A ausência de candidatos não exclui a presença do alvo.
+> **Interpretação.** Os candidatos requerem revisão humana. A similaridade, por si só, não estabelece presença, origem ou espécie. A ausência de candidatos não exclui a presença do alvo.
 >
-> **Em espera.** Permanecem em revisão a distinção entre cobertura local e genômica, a especificidade em múltiplas regiões e a avaliação de controles com suporte zero.
+> **Em espera.** Permanecem em revisão a distinção entre cobertura local e genômica, a distinção entre similaridade compartilhada e sinal específico em múltiplas regiões e a avaliação de controles com suporte zero.
 >
-> **Em desenvolvimento.** Remapeamento e comparação competitiva (decoy). A indicação de uso desses recursos descreve a execução e não comprova sua validade científica.
+> **Em desenvolvimento.** Remapeamento e comparação competitiva (decoy). O registro de uso desses recursos descreve a execução. Ainda não há estimativa de desempenho para esta versão em amostras reais.
 
 > {mode_notice}{alert_lines}
 
@@ -151,7 +151,7 @@ Versão do programa 2.1.1
 
 **Como ler a tabela**
 
-O estado da execução descreve o processamento dos arquivos. A legenda descreve códigos possíveis e não indica que tenham ocorrido nesta amostra. Quando presente, `DETECTED` designa um candidato para revisão. `NOT_EVALUATED` indica que não houve avaliação. `NA` indica um valor indisponível. Apenas um zero medido representa uma contagem nula.
+O estado da execução descreve o processamento dos arquivos. A legenda descreve códigos possíveis e não indica que tenham ocorrido nesta amostra. `NOT_EVALUATED` indica que não houve avaliação. `NA` indica um valor indisponível. Apenas um zero medido representa uma contagem nula.
 
 | Dimensão | Valor |
 |---|---|

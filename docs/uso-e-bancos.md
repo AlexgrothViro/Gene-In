@@ -1,6 +1,8 @@
 # Uso e bancos de referência
 
-O Gene-In não está preso a um hospedeiro nem a uma família viral. Quem analisa escolhe o índice do hospedeiro e o FASTA ou o perfil do banco. Os perfis de picornavírus e o exemplo de Sus scrofa documentam o caso-modelo de validação; outro organismo e outro banco usam os mesmos comandos, com os arquivos correspondentes.
+O banco consultado delimita o conjunto de referências disponível para comparação. A atribuição depende desse conjunto e não confirma a presença do alvo. Consulte o [Guia de leitura dos resultados](leitura-dos-resultados.md).
+
+Os exemplos de hospedeiro e de banco documentam contextos específicos de uso. Eles não definem o domínio de validação do programa. Consulte o [estado da validação científica](validacao.md).
 
 Instale o [ambiente científico](installation-reproducibility.md) e abra `ABRIR_GENEIN.bat` no Windows ou `bash run_linux.sh` no Linux. Os exemplos abaixo usam a CLI da 2.1.1, caminhos Linux e arquivos que devem ser substituídos pelos da sua análise.
 

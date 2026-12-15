@@ -204,7 +204,7 @@ print("## Importação do Gene-In Builder")
 print()
 print(f"- **Versão do Builder:** `{receipt.get('builder_version', '')}` (commit `{receipt.get('builder_commit', '')}`)")
 print(f"- **Estado da execução do Builder:** `{receipt.get('builder_estado', '')}`")
-print(f"- **Status do Builder:** `{status}`")
+print(f"- **Estado do Builder:** `{status}`")
 if status == "sem_registros":
     print("> **Estado técnico:** `sem_registros` indica ausência de contigs ou fragmentos montados. Ainda pode haver leituras não montadas. O estado nunca implica ausência biológica de vírus.")
 print(
@@ -272,9 +272,17 @@ PY
 fi
 
 {
-  echo "# Summary – $SAMPLE"
+  echo "# Gene-In Motor — Síntese da amostra $SAMPLE"
   echo
-  echo "> Uso para pesquisa e triagem bioinformática, não para diagnóstico. Um alinhamento é candidato para revisão humana, não confirmação de vírus, origem ou espécie; confirme por método molecular independente."
+  echo "Versão do programa 2.1.1"
+  echo
+  echo "> **Interpretação.** Os candidatos requerem revisão humana. A similaridade, por si só, não confirma a presença, a origem ou a espécie. A ausência de candidatos não exclui a presença do alvo."
+  echo ">"
+  echo "> **Em espera.** Permanecem em revisão a distinção entre cobertura local e genômica, a especificidade em múltiplas regiões e a avaliação de controles com suporte zero."
+  echo ">"
+  echo "> **Em desenvolvimento.** Remapeamento e comparação competitiva (decoy). A indicação de uso desses recursos descreve a execução e não comprova sua validade científica."
+  echo
+  echo "> Uso para pesquisa e triagem bioinformática, não para diagnóstico. A confirmação exige evidência independente."
   if [[ -n "$UNASSEMBLED_LIMIT_ALERT" ]]; then
     echo ">"
     echo "> **Atenção — UNASSEMBLED_READS_ABOVE_LIMIT:** $UNASSEMBLED_LIMIT_ALERT"
@@ -288,7 +296,7 @@ fi
     echo "$BUILDER_IMPORT_SECTION"
     echo
   fi
-  echo "## Assembly"
+  echo "## Montagem de sequências"
   assembler_requested_label="${ASSEMBLER_REQUESTED:-desconhecido}"
   assembler_used_label="${ASSEMBLER_USED:-desconhecido}"
   if [[ "$assembler_requested_label" == "provided" ]]; then
@@ -305,19 +313,19 @@ fi
   fi
   echo "- Montador requisitado: ${assembler_requested_label}"
   echo "- Montador utilizado: ${assembler_used_label}"
-  echo "- Fallback ativado: $([[ ${ASSEMBLY_FALLBACK:-0} -eq 1 ]] && echo "Sim" || echo "Não")"
+  echo "- Procedimento alternativo acionado: $([[ ${ASSEMBLY_FALLBACK:-0} -eq 1 ]] && echo "Sim" || echo "Não")"
   echo "- Tipo de falha de montagem: ${ASSEMBLY_FAILURE_TYPE:-Nenhuma}"
-  echo "- Contigs gerados: ${contig_count}"
-  echo "- Maior contig (bp): ${max_len}"
-  echo "- Resgate de leituras (Read-level) acionado: $([[ ${RESCUE_TRIGGERED:-0} -eq 1 ]] && echo "Sim" || echo "Não")"
+  echo "- Total de contigs: ${contig_count}"
+  echo "- Comprimento do maior contig (pb): ${max_len}"
+  echo "- Recuperação direta de leituras acionada: $([[ ${RESCUE_TRIGGERED:-0} -eq 1 ]] && echo "Sim" || echo "Não")"
   echo
-  echo "## BLAST (vs banco viral selecionado)"
-  echo "- HSPs/alinhamentos tabulares: ${hit_count} (um qseqid pode ter múltiplos HSPs e referências)"
+  echo "## Alinhamentos BLAST no banco de referência selecionado"
+  echo "- Segmentos de alinhamento (HSPs): ${hit_count} (uma sequência pode gerar vários segmentos e alinhar-se a mais de uma referência)"
   if [[ -n "$top_adj_summary" ]]; then
     echo "- Melhor identidade ajustada: ${top_adj_summary}"
   fi
   echo
-  echo "### Top 5 hits (por adj_identity)"
+  echo "### Até cinco alinhamentos com maior identidade ajustada (adj_identity)"
   if [[ -s "$BLAST" ]]; then
     echo
     echo "|qseqid|sseqid|pident|length|qlen|aln_cov|adj_identity|evidence_class|risk_note|evalue|bitscore|"
@@ -331,7 +339,7 @@ fi
       }'
     fi
   else
-    echo "_Sem hits (arquivo BLAST vazio)_"
+    echo "_O arquivo de resultados do BLAST não contém alinhamentos._"
   fi
   echo
 
@@ -339,35 +347,35 @@ fi
   echo
   echo "| Unidade/etapa | Contagem | Definição |"
   echo "|---|---:|---|"
-  echo "| Contigs montados | ${_sel_assembly} | IDs FASTA |"
+  echo "| Contigs montados | ${_sel_assembly} | identificadores no arquivo FASTA |"
   echo "| Sequências distintas | ${_sel_sequences} | SHA-256 das sequências montadas |"
-  echo "| Queries com hit BLAST | ${_sel_qids} | qseqids únicos no TSV classificado |"
+  echo "| Sequências consultadas com alinhamento BLAST | ${_sel_qids} | identificadores qseqid distintos na tabela TSV |"
   echo "| HSPs tabulados | ${_sel_hsps} | linhas do BLAST de origem |"
-  echo "| Accessions atingidos | ${_sel_accessions} | sseqids únicos, sem soma como genomas |"
-  echo "| Contigs exportados | ${_sel_exported} | após regra de melhor hit e filtros configurados |"
-  echo "| Pendentes por sequência ausente | ${_sel_pending} | hit registrado, ID não localizado no FASTA de montagem |"
+  echo "| Identificadores de referência distintos | ${_sel_accessions} | valores distintos de sseqid, sem equivalência com o número de genomas |"
+  echo "| Contigs exportados | ${_sel_exported} | após a seleção do melhor alinhamento e a aplicação dos filtros |"
+  echo "| Pendentes por sequência ausente | ${_sel_pending} | alinhamento registrado, mas identificador ausente no FASTA da montagem |"
   echo "| Excluídos por classe | ${_sel_class} | regra CLASS-FILTER |"
   echo "| Excluídos por comprimento | ${_sel_length} | regra MIN-LENGTH-FILTER |"
-  echo "| Contigs sem hit | ${_sel_no_hit} | mantidos no ledger como NO_BLAST_HIT |"
+  echo "| Contigs sem alinhamento | ${_sel_no_hit} | registrados como NO_BLAST_HIT na tabela de seleção |"
   echo
-  echo "- **Regra de melhor hit:** classe, identidade ajustada, bitscore, cobertura da query e e-value, nessa ordem."
-  echo "- **Filtros deste relatório:** classes ALL e comprimento mínimo 0 bp; nenhuma classe ou comprimento foi excluído. A classe REVIEW permanece registrada e não compõe a alegação canônica ACTIONABLE."
-  echo "- **Seleção final para interpretação:** não executada por este relatório; exportação FASTA é retenção de candidatos, não seleção científica final."
-  echo "- **Ledger completo:** \`${BLAST_OUTDIR}/${SAMPLE}_selection_ledger.tsv\`; resumo: \`${SELECTION_SUMMARY}\`. Loci não são calculados pelo relatório clássico; consulte a tabela Evidence V2 quando disponível."
+  echo "- **Critério de seleção do alinhamento:** classe, identidade ajustada, bitscore, cobertura da sequência consultada e e-value, nessa ordem."
+  echo "- **Filtros deste relatório:** todas as classes (ALL), sem exclusão por comprimento. A classe REVIEW permanece no registro para revisão e fica fora da contagem ACTIONABLE."
+  echo "- **Seleção final para interpretação:** não executada por este relatório; o arquivo FASTA reúne candidatos para revisão."
+  echo "- **Registro completo da seleção:** \`${BLAST_OUTDIR}/${SAMPLE}_selection_ledger.tsv\`; resumo: \`${SELECTION_SUMMARY}\`. Loci não são calculados pelo relatório clássico; consulte a tabela Evidence V2 quando disponível."
   echo
 
   # -----------------------------------------------------------------------
   # Nova seção: Contigs com Hit Viral (FASTA exportado)
   # -----------------------------------------------------------------------
-  echo "## Contigs com Hit Viral – Exportação FASTA"
+  echo "## Contigs candidatos para revisão humana e exportação em FASTA"
   echo
   if [[ "${_ec_count}" -gt 0 ]] 2>/dev/null; then
     echo "- **Arquivo FASTA:** \`${HIT_CONTIGS_FA}\`"
-    echo "- **Summary TSV:** \`${HIT_CONTIGS_SUMMARY}\`"
+    echo "- **Tabela de síntese (TSV):** \`${HIT_CONTIGS_SUMMARY}\`"
     echo "- **Total de contigs exportados:** ${_ec_count}"
     echo "- **Referências virais distintas atingidas:** ${_ec_refs}"
     echo
-    echo "### Distribuição por legacy_label"
+    echo "### Distribuição por classe histórica (legacy_label)"
     echo
     echo "| Classe | Contigs |"
     echo "|---|---:|"
@@ -376,17 +384,17 @@ fi
     [[ "${_ec_moderate}"     -gt 0 ]] 2>/dev/null && echo "| MODERATE         | ${_ec_moderate} |"
     [[ "${_ec_weak}"         -gt 0 ]] 2>/dev/null && echo "| WEAK_RECOVERABLE | ${_ec_weak}     |"
     [[ "${_ec_review}"       -gt 0 ]] 2>/dev/null && echo "| REVIEW           | ${_ec_review}   |"
-    echo "- **Contigs ACTIONABLE na alegação canônica:** ${_ec_canonical}"
+    echo "- **Contigs selecionados para revisão humana (ACTIONABLE):** ${_ec_canonical}"
     if [[ "${_ec_review}" -gt 0 ]] 2>/dev/null; then
       echo
-      echo "> **Nota:** hits REVIEW são sinal para auditoria/revisão -- não participam"
-      echo "> da alegação canônica do pipeline. Apenas hits confidence_tier=ACTIONABLE"
-      echo "> compõem essa alegação; um REVIEW secundário nunca substitui um hit"
-      echo "> ACTIONABLE do mesmo contig. Veja a coluna confidence_tier em"
+      echo "> **Critério de contagem.** Os registros REVIEW permanecem disponíveis para auditoria."
+      echo "> A contagem principal considera apenas a classe ACTIONABLE."
+      echo "> Para o mesmo contig, um registro REVIEW secundário não substitui a classificação"
+      echo "> ACTIONABLE. Consulte a coluna confidence_tier em"
       echo "> \`${HIT_CONTIGS_SUMMARY}\`."
     fi
     echo
-    echo "### Tamanho dos contigs exportados (bp)"
+    echo "### Comprimento dos contigs exportados (pb)"
     echo
     echo "| Mínimo | Mediana | Máximo | N50 |"
     echo "|---:|---:|---:|---:|"
@@ -401,7 +409,7 @@ fi
     echo "> O arquivo FASTA contém os contigs candidatos e as métricas calculadas para o banco selecionado."
   else
     echo "_Nenhum contig com hit viral foi exportado para esta amostra._"
-    echo "- **Contigs ACTIONABLE na alegação canônica:** 0"
+    echo "- **Contigs selecionados para revisão humana (ACTIONABLE):** 0"
     if [[ -f "$HIT_CONTIGS_FA" ]]; then
       echo
       echo "_(Arquivo FASTA vazio gerado em: \`${HIT_CONTIGS_FA}\`)_"
@@ -415,11 +423,11 @@ fi
     n_reads=$(tail -n +2 "$RESCUE_TSV" | wc -l | tr -d ' ')
     raw_read_hsps=0
     [[ -z "$RESCUE_RAW_TSV" || ! -f "$RESCUE_RAW_TSV" ]] || raw_read_hsps=$(wc -l < "$RESCUE_RAW_TSV" | tr -d ' ')
-    echo "## Resgate direto de reads (separado de contigs e loci)"
+    echo "## Leituras recuperadas diretamente, apresentadas separadamente dos contigs e das regiões"
     echo
     echo "- Alinhamentos BLAST brutos: ${raw_read_hsps}"
-    echo "- Templates/IDs selecionados após filtros: ${n_reads}"
-    echo "- Critérios: identidade ≥90%; e-value ≤1e-5; alinhamento ≥80 bp ou ≥80% da query. Regra de desempate: maior bitscore por qseqid."
+    echo "- Identificadores selecionados após a filtragem: ${n_reads}"
+    echo "- Critérios: identidade ≥90%; e-value ≤1e-5; alinhamento ≥80 pb ou ≥80% da sequência consultada. Regra de desempate: maior bitscore por qseqid."
     echo "- Ledger de todos os alinhamentos aceitos/rejeitados: \`${RESCUE_DECISIONS}\`"
     echo "- Proveniência e contagens por decisão: \`${RESCUE_PROVENANCE}\`"
     if [[ -s "$RESCUE_PROVENANCE" ]]; then
@@ -434,12 +442,12 @@ PY
     echo
     if [[ $n_reads -gt 0 ]]; then
       echo "> [!NOTE]"
-      echo "> Hits computacionais foram recuperados por busca direta das reads; este resultado é separado da montagem e não confirma origem biológica."
+      echo "> Os alinhamentos das leituras são apresentados separadamente da montagem e não confirmam a origem biológica."
       echo
-      echo "- **Total de reads resgatadas:** ${n_reads}"
+      echo "- **Total de leituras recuperadas:** ${n_reads}"
       echo "- **Arquivo de candidatos:** \`${RESCUE_TSV}\`"
       echo
-      echo "### Top 5 reads candidatas resgatadas (ordenadas por bitscore)"
+      echo "### Até cinco leituras candidatas com maior pontuação de alinhamento (bitscore)"
       echo
       echo "|qseqid|sseqid|pident|length|qlen|aln_cov|adj_identity|evidence_class|evalue|bitscore|"
       echo "|---|---:|---:|---:|---:|---:|---:|---|---:|---:|"
@@ -460,4 +468,4 @@ mv -f "$OUT_TMP" "$OUT"
 
 echo "[OK] Relatório: $OUT"
 echo "[OK] TSVs intermediários: $ADJ_TSV | $LABELED_TSV"
-echo "[OK] FASTA de hits: $HIT_CONTIGS_FA (${_ec_count} contig(s))"
+echo "[OK] Arquivo FASTA de candidatos: $HIT_CONTIGS_FA (${_ec_count} contig(s))"

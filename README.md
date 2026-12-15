@@ -6,20 +6,20 @@
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/status-candidata-dark.svg">
-  <img alt="Publicado · v2.1.1" src="docs/assets/status-candidata-light.svg" width="240" height="24">
+  <img alt="Candidata · ainda não publicada" src="docs/assets/status-candidata-light.svg" width="240" height="24">
 </picture>
 
 Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequências virais candidatas para revisão humana e inclui uma rota de busca de fragmentos de 20–100 pb.
 
 ## Qual produto usar
 
-- **Gene-In Desktop** (aplicativo para Windows): para quem não usa o terminal. Instala e abre o mesmo motor dentro do WSL2 (o Linux do Windows).
-- **Gene-In Motor** (esta fonte): para quem trabalha no terminal do Linux ou do Ubuntu no WSL2, ou quer rodar lotes e scripts.
+- **Gene-In Desktop** (aplicativo para Windows): para quem não usa o terminal. Executa uma versão própria do Motor no WSL2.
+- **Gene-In Motor** (esta fonte): para quem trabalha no terminal do Linux ou do Ubuntu no WSL2, ou processa lotes e executa scripts.
 - **Gene-In Builder** (opcional): monta as leituras antes, em outra etapa. O Motor lê a pasta de saída do Builder com `--builder-dir`.
 
 ## Status da versão
 
-**Publicado** como `v2.1.1` em 14/12/2026 (tag `v2.1.1`). Baixe a fonte pela release `v2.1.1` do repositório `AlexgrothViro/Gene-In` no GitHub (ou `git clone --branch v2.1.1`) e confira o commit com `git rev-parse HEAD` ou com `genein --version`. A `v2.1.0`, de 14/12/2026 (commit `7b409524df960bfb36c13f9ffcc0f42b8b94304b`), continua disponível.
+**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a [2.1.0](https://github.com/AlexgrothViro/Gene-In/releases/tag/v2.1.0). Para identificar esta candidata, registre o commit da cópia utilizada.
 
 ## Começar
 
@@ -35,9 +35,9 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 
 ## Limitações
 
-**Em espera.** A revisão dos critérios de cobertura, especificidade e controles com suporte zero continua pendente. O código `DETECTED` exige revisão humana.
+**Em espera.** A revisão abrange a cobertura local e genômica, a especificidade em múltiplas regiões e os controles com suporte zero. O código `DETECTED` designa um candidato para revisão humana.
 
-**Em desenvolvimento.** Remapeamento e comparação competitiva (decoy) permanecem opcionais e experimentais. Consulte as [pendências de interpretação](docs/validacao.md#pendências-de-interpretação).
+**Em desenvolvimento.** O remapeamento e a comparação competitiva (*decoy*) são opcionais e experimentais. Consulte o [guia de leitura dos resultados](docs/leitura-dos-resultados.md) e as [limitações científicas](docs/validacao.md).
 
 - **Identidade.** `genein --version` e `RELEASE.json` identificam o software `2.1.1`. `SOURCE_COMMIT`, gravado no pacote por `scripts/ops/build_release.py`, registra o SHA da fonte. `VERSION` (`2.0.0-alpha.2`) identifica o esquema Evidence.
 - **Integração.** `--builder-dir` aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0`, `1.1.1` e `1.1.2`. A pasta precisa ter `manifesto_execucao.json` e `resumo.json`, que o Builder grava ao concluir.

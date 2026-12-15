@@ -1,6 +1,6 @@
 # Estado da validação científica
 
-A entrega atual é uma ferramenta funcional de recuperação e apresentação de candidatos para triagem humana. Hospedeiro e banco são escolhas da análise. O caso-modelo dos testes usa suíno e picornavírus; esse par não define o alcance do programa.
+O Gene-In reúne sequências candidatas para revisão humana. A interpretação restringe-se aos dados e às referências da execução. O desempenho em amostras reais permanece sem estimativa para esta versão.
 
 ## Pendências de interpretação
 
@@ -10,7 +10,7 @@ A entrega atual é uma ferramenta funcional de recuperação e apresentação de
 - Na classificação `MULTI_LOCUS`, a especificidade das regiões pode estar em aberto.
 - Um controle pode constar como validado mesmo com suporte zero.
 
-Essas pendências continuam abertas. O painel apresenta os candidatos para revisão humana. Os arquivos exportados preservam os códigos originais. A presença de `DETECTED` nesses arquivos não confirma a presença do vírus.
+Essas pendências continuam abertas. O painel apresenta os candidatos para revisão humana. Os arquivos exportados preservam os códigos originais. O código `DETECTED` não confirma a presença do vírus. Consulte o [Guia de leitura dos resultados](leitura-dos-resultados.md).
 
 **Em desenvolvimento.** O remapeamento e a comparação competitiva (decoy) continuam disponíveis como opções experimentais. A conferência dos arquivos verifica sua integridade. A interpretação dos resultados ainda exige revisão.
 

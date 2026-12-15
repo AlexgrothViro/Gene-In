@@ -6,11 +6,11 @@ O autor e titular dos direitos do Gene-In é **Alexsander Groth** (ORCID 0009-00
 
 Para esta versão, use:
 
-> Groth, Alexsander. *Gene-In: recovery and review of candidate viral sequences from sequencing reads*. Versão 2.1.1 (14/12/2026). Commit: informe o da cópia usada, que está em `SOURCE_COMMIT` e em `genein --version`.
+> Groth, Alexsander. *Gene-In: recovery and review of candidate viral sequences from sequencing reads*. Versão candidata 2.1.1. Commit: informe o da cópia usada, que está em `SOURCE_COMMIT` e em `genein --version`.
 
 Use `git rev-parse HEAD` no checkout ou a primeira linha de `SOURCE_COMMIT` no pacote. `genein --version` exibe a versão do programa; `VERSION` (`2.0.0-alpha.2`) identifica o contrato Evidence. `candidate_version` em `RELEASE.json` descreve a candidata histórica do Motor.
 
-Os metadados estão no [CITATION.cff da fonte Git](../CITATION.cff). Acrescente a data de acesso quando for relevante. As versões 2.1.0 e 2.1.1 foram publicadas em 14/12/2026 e ainda não têm DOI. Cite separadamente trabalhos associados e ferramentas de terceiros com referências verificadas.
+Os metadados estão no [CITATION.cff da fonte Git](../CITATION.cff). Acrescente a data de acesso quando for relevante. A versão 2.1.1 está em revisão. A data da versão 2.1.0 não se aplica à candidata. Cite separadamente trabalhos associados e ferramentas de terceiros com referências verificadas.
 
 ## O que registrar no método
 

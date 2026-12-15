@@ -1,14 +1,16 @@
 # Começar — Gene-In Motor 2.1.1
 
-**Publicado** como `v2.1.1` em 14/12/2026 (tag `v2.1.1`). Baixe a fonte pela release `v2.1.1` do repositório `AlexgrothViro/Gene-In` no GitHub (arquivo *Source code*) ou clone a tag: `git clone --branch v2.1.1` seguido do endereço do repositório.
+**Candidata · ainda não publicada** (`2.1.1`). A versão pública anterior é a [2.1.0](https://github.com/AlexgrothViro/Gene-In/releases/tag/v2.1.0). Para identificar esta candidata, registre o commit da cópia utilizada.
 
-Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar o terminal, prefira o aplicativo Gene-In Desktop, que instala e abre este mesmo motor.
+Este guia é para o terminal do Linux ou do Ubuntu no WSL2. No Windows, sem usar o terminal, prefira o aplicativo Gene-In Desktop, que inclui uma versão própria do Motor.
 
 [Voltar ao README](../README.md) · [Instalação e reprodução](installation-reproducibility.md) · [Estado da validação](validacao.md)
 
+Antes de interpretar um relatório, consulte o [Guia de leitura dos resultados](leitura-dos-resultados.md).
+
 ## 1. Conferir a fonte e os requisitos
 
-Abra um terminal na raiz da fonte (a pasta que contém `README.md` e `bundle/`). Quem clonou a tag `v2.1.1` vê em `git rev-parse HEAD` o commit da tag, que é o mesmo da primeira linha de `SOURCE_COMMIT` no arquivo da release; quem clonou a `main` vê o commit mais recente, que é normal. No arquivo *Source code* da release, a primeira linha de `SOURCE_COMMIT` traz o commit da tag. `bash bundle/run.sh genein --version` mostra a versão e o commit; ele diz `commit unavailable` quando a pasta foi copiada sem o `.git` e sem ser pelo arquivo da release, e nesse caso a cópia não é rastreável.
+O diretório da fonte contém `README.md` e `bundle/`. O comando `git rev-parse HEAD` informa o commit de uma cópia Git. Em um pacote com `SOURCE_COMMIT`, a primeira linha identifica a revisão. A mensagem `commit unavailable` indica que o programa não pôde recuperar esse identificador. A versão, sozinha, não identifica a revisão exata da fonte.
 
 - **Sistema.** Linux `x86_64` ou Ubuntu 24.04 no WSL2.
 - **Ferramentas.** Bash, `make`, Python 3, `curl`, `tar`, `bzip2` e internet na primeira instalação.

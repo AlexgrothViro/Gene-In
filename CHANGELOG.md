@@ -1,8 +1,8 @@
 # Histórico de entregas
 
-## 2.1.1 — 14/12/2026
+## 2.1.1 — versão candidata
 
-Publicada no repositório `AlexgrothViro/Gene-In` (tag `v2.1.1`). O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0`, `1.1.1` e `1.1.2`.
+Versão em revisão no repositório `AlexgrothViro/Gene-In`. O Motor aceita saídas do Builder `1.0.0`, `1.0.1`, `1.0.2`, `1.1.0`, `1.1.1` e `1.1.2`.
 
 Correções do painel de revisão do Motor (PR #2). Nenhuma regra científica, limiar ou valor padrão mudou.
 

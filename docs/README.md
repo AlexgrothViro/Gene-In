@@ -1,6 +1,10 @@
 # Documentação do Gene-In Motor
 
-**Gene-In Motor `2.1.1` (publicado como `v2.1.1` em 14/12/2026; esquema de resultados `2.0.0-alpha.2`).** Comece pelo [README](../README.md) ou siga direto para [Começar](COMECAR.md). O [histórico](../CHANGELOG.md) preserva as mudanças por versão.
+**Gene-In Motor `2.1.1` (candidata ainda não publicada, esquema de resultados `2.0.0-alpha.2`).** Comece pelo [README](../README.md) ou siga direto para [Começar](COMECAR.md). O [histórico](../CHANGELOG.md) preserva as mudanças por versão.
+
+## Interpretar os resultados
+
+[Guia de leitura dos resultados](leitura-dos-resultados.md) · [Limitações científicas](validacao.md) · [Como citar o software](citacao.md)
 
 ## Usar o programa
 

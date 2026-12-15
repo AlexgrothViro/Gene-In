@@ -1,6 +1,19 @@
-# Registros internos de desenvolvimento
+# Desenvolvimento do Gene-In Motor
 
-Esta pasta não entra no pacote distribuído: `scripts/ops/build_release.py` omite `docs/desenvolvimento/`. O guia para instalar a fonte e rodar testes está em [`docs/guia-de-desenvolvimento.md`](../guia-de-desenvolvimento.md).
+Material para colaboradores e mantenedores. Esta pasta fica fora do pacote de distribuição. Para usar o programa, consulte o [manual do usuário](../README.md).
+
+## Manutenção
+
+- [Contribuições e comunicação de problemas](../../CONTRIBUTING.md)
+- [Arquitetura e organização do código](arquitetura.md)
+- [Desenvolvimento e testes](guia-de-desenvolvimento.md)
+- [Estilo visual, acessibilidade e redação científica](ESTILO.md)
+
+## Histórico técnico
+
+[Repositórios anteriores](../repositorios-e-historico.md) · [Preservação dos registros](preservacao.md) · [Memória e armazenamento na 2.0.2](memoria-e-disco.md)
+
+Cada registro documenta a revisão e o ambiente da época. Consulte o [estado da validação](../validacao.md) para conhecer os limites atuais.
 
 | Arquivo | Conteúdo |
 |---|---|

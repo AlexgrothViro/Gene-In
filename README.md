@@ -25,7 +25,7 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 
 **[Começar no Linux ou WSL2](docs/COMECAR.md)**. Confira a identidade da fonte e faça as verificações de ambiente e de abertura do painel.
 
-[Documentação](docs/README.md) · [Estilo visual](docs/ESTILO.md) · [Resumo em português](README.pt-BR.md)
+[Instalação](docs/COMECAR.md) · [Manual](docs/README.md) · [Resultados](docs/leitura-dos-resultados.md) · [Validação](docs/validacao.md) · [Citação](docs/citacao.md)
 
 ## Requisitos
 
@@ -49,3 +49,7 @@ Motor de linha de comando com painel web local para Linux e WSL2. Organiza sequ�
 Licença [GNU General Public License v3.0 ou posterior](LICENSE). Consulte os [avisos de terceiros](THIRD_PARTY_NOTICES.md).
 
 Cite a versão `2.1.1` e o SHA da fonte utilizada. Veja [como citar](docs/citacao.md) e o [CITATION.cff](CITATION.cff).
+
+## Contribuir
+
+As orientações para colaboradores estão em `CONTRIBUTING.md` na raiz do repositório.

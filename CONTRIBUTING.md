@@ -2,6 +2,10 @@
 
 Thank you for helping. Gene-In is research software: changes must keep results traceable and must not claim more than was measured.
 
+## Development documentation
+
+[Contributor guide](docs/desenvolvimento/README.md) · [Architecture](docs/desenvolvimento/arquitetura.md) · [Tests](docs/desenvolvimento/guia-de-desenvolvimento.md) · [Editorial and visual conventions](docs/desenvolvimento/ESTILO.md)
+
 ## Reporting problems
 
 - **Bugs and questions:** open a [GitHub issue](https://github.com/AlexgrothViro/Gene-In/issues). Include `bash bundle/run.sh genein --version`, the output of `bash bundle/run.sh test-env`, the command you ran and the run's `execution.json`. Do not attach patient or unpublished data.
